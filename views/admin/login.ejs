@@ -1,0 +1,18 @@
+<%- include('../partials/head') %>
+<main id="main" class="login-page">
+  <form class="form-card login-card" method="post" action="/admin/login">
+    <a class="brand" href="/"><img src="/images/vishwakarma.png?v=4" width="56" height="56" alt=""><span class="brand-text"><span class="brand-gu" lang="gu"><%= site.nameGu %></span><span class="brand-en">Admin Panel</span></span></a>
+    <h1>Admin login</h1>
+    <% if (!configured) { %>
+      <p class="alert alert-error">Admin login is not set up. Add <code>ADMIN_MOBILE</code> and <code>ADMIN_PASSWORD</code> to the <code>.env</code> file and restart the server.</p>
+    <% } %>
+    <% if (locals.error) { %><p class="alert alert-error" role="alert"><%= error %></p><% } %>
+    <input type="hidden" name="next" value="<%= next %>">
+    <label>Mobile number<input type="tel" name="mobile" value="<%= locals.mobile || '' %>" autocomplete="username" inputmode="numeric" required maxlength="15"></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required maxlength="200"></label>
+    <button class="btn btn-primary btn-block" type="submit" <%- configured ? '' : 'disabled' %>>Login</button>
+    <a class="link-arrow" href="/"><%- icon('left') %> Back to website</a>
+  </form>
+</main>
+</body>
+</html>

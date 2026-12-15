@@ -1,0 +1,31 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="main">
+  <%- include('partials/page-hero', { heading: 'Committee', gu: 'કારોબારી સમિતિ' }) %>
+
+  <section class="section">
+    <div class="container">
+      <div class="committee-grid">
+        <% site.committee.forEach(person => { %>
+          <%- include('partials/person-card', { person }) %>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tint">
+    <div class="container two-cards">
+      <article class="info-card">
+        <span class="pillar-icon"><%- icon('users') %></span>
+        <h3>Samaj wings <small lang="gu">પાંખો</small></h3>
+        <p>Details of the Yuva (youth) wing, Mahila (women) wing and advisory members will be added here as they are announced.</p>
+      </article>
+      <article class="info-card">
+        <span class="pillar-icon"><%- icon('file') %></span>
+        <h3>Documents <small lang="gu">દસ્તાવેજો</small></h3>
+        <p>Approved circulars, meeting notices and membership forms will be available for members to download.</p>
+      </article>
+    </div>
+  </section>
+</main>
+<%- include('partials/footer') %>

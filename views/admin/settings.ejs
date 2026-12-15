@@ -1,0 +1,29 @@
+<%- include('_top') %>
+<div class="page-head">
+  <div><h1>Contact &amp; settings</h1><p lang="gu">આ વિગત Contact પેજ, ઉપરની પટ્ટી અને ફૂટરમાં દેખાય છે. ખાલી રાખેલી વિગતની જગ્યાએ "to be announced" લખાય છે.</p></div>
+  <a class="btn btn-ghost" href="/contact" target="_blank" rel="noopener"><%- icon('eye') %>View page</a>
+</div>
+<form method="post" action="/admin/settings" lang="gu" data-edit-form>
+  <section class="panel">
+    <h2>સમાજ કાર્યાલય</h2>
+    <div class="fields">
+      <label>ફોન<input type="tel" name="phone" value="<%= form.phone || '' %>" maxlength="40"></label>
+      <label>ઇમેઇલ<input type="email" name="email" value="<%= form.email || '' %>" maxlength="120"></label>
+      <label>કાર્યાલયનો સમય<input name="hours" value="<%= form.hours || '' %>" maxlength="120" placeholder="દા.ત. રવિવાર, 10 થી 1"></label>
+      <label class="wide">સરનામું<input name="address" value="<%= form.address || '' %>" maxlength="250"></label>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>WhatsApp બટન <small>નીચે જમણા ખૂણે લીલું બટન. નંબર ખાલી હોય તો છુપાઈ જાય છે.</small></h2>
+    <div class="fields">
+      <label>WhatsApp નંબર<input type="tel" name="whatsapp" value="<%= form.whatsapp || '' %>" maxlength="18" placeholder="10 આંકડા"></label>
+      <label class="wide">પહેલેથી લખાયેલો સંદેશ<input name="message" value="<%= form.message || '' %>" maxlength="300"></label>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>સુવિચાર / મંત્ર <small>દરેક પેજના છેડે દેખાય છે. ખાલી રાખો તો છુપાઈ જશે.</small></h2>
+    <div class="fields"><label class="full"><span class="visually-hidden">સુવિચાર</span><textarea name="suvichar" rows="5" maxlength="2000"><%= form.suvichar || '' %></textarea></label></div>
+  </section>
+  <div class="save-bar" lang="en"><button class="btn btn-primary" type="submit"><%- icon('save') %>Save</button></div>
+</form>
+<%- include('_bottom') %>

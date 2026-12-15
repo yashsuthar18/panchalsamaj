@@ -1,0 +1,25 @@
+<form class="form-card" method="post" action="/enquiry" data-enquiry-form id="<%= locals.formId || 'enquiry' %>">
+  <h3><%= locals.formTitle || 'Send an enquiry' %></h3>
+  <p class="form-note">Your message goes to the samaj office. It is not shown on the website.</p>
+  <input type="hidden" name="form" value="<%= locals.formId || 'enquiry' %>">
+  <label class="visually-hidden" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+  <div class="form-row">
+    <label>Full name <span>*</span><input name="name" autocomplete="name" placeholder="Your full name" required maxlength="100"></label>
+    <label>Mobile number <span>*</span><input type="tel" name="phone" autocomplete="tel" placeholder="10-digit mobile number" required inputmode="tel" minlength="10" maxlength="16"></label>
+  </div>
+  <div class="form-row">
+    <label>Native place / Village<input name="native" placeholder="e.g. Vaktapur" maxlength="80"></label>
+    <label>Subject <span>*</span>
+      <select name="subject" required>
+        <option value="">Select a subject</option>
+        <% SUBJECTS.forEach(subject => { %><option <%- subject === locals.subject ? 'selected' : '' %>><%= subject %></option><% }); %>
+      </select>
+    </label>
+  </div>
+  <label>Message<textarea name="message" rows="4" placeholder="Write your message…" maxlength="2000"></textarea></label>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Submit <%- icon('arrow') %></button>
+    <button type="reset" class="btn btn-ghost">Clear</button>
+  </div>
+  <p class="form-status" role="status" aria-live="polite"><% if (locals.sent) { %>Thank you! Your message has reached the samaj office. (આભાર!)<% } else if (locals.failed) { %>Your message was not sent. Please check the form and try again.<% } %></p>
+</form>

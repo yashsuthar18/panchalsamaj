@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <% if (description) { %><meta name="description" content="<%= description %>"><% } %>
+  <meta name="theme-color" content="#7b1e2b">
+  <title><%= title %></title>
+  <% if (!locals.adminPage) { %><meta property="og:title" content="<%= title %>">
+  <meta property="og:site_name" content="<%= site.nameGu %>">
+  <% if (description) { %><meta property="og:description" content="<%= description %>">
+  <% } %><meta property="og:image" content="<%= origin %>/images/vishwakarma.png?v=4"><% } %>
+  <link rel="icon" href="/images/vishwakarma.png?v=4" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Rasa:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <% if (locals.adminPage) { %><link rel="stylesheet" href="/css/admin.css">
+  <script src="/js/admin.js" defer></script><% } else { %><script src="/js/main.js" defer></script><% } %>
+</head>
+<body id="top"<%- locals.adminPage ? ' class="admin-body"' : '' %>>
+<a class="skip-link" href="#main">Skip to content</a>

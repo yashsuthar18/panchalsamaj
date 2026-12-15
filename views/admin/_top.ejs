@@ -1,0 +1,32 @@
+<%- include('../partials/head') %>
+<%
+const groups = [
+  ['', [['/admin', 'grid', 'Dashboard'], ['/admin/enquiries', 'mail', 'Enquiries']]],
+  ['Directory', [['/admin/families', 'users', 'Families'], ['/admin/family/new', 'plus', 'Add family'], ['/admin/villages', 'pin', 'Villages']]],
+  ['Website', Object.entries(SECTIONS).map(([name, s]) => [`/admin/${name}`, s.icon, s.title])],
+  ['Settings', [['/admin/settings', 'phone', 'Contact & settings'], ['/admin/backup', 'download', 'Download backup']]]
+];
+const here = current.startsWith('/admin/family/') && current !== '/admin/family/new' ? '/admin/families' : current.replace(/\/$/, '');
+%>
+<aside class="side" id="admin-menu">
+  <a class="side-brand" href="/admin"><img src="/images/vishwakarma.png?v=4" width="44" height="44" alt=""><span><b lang="gu"><%= site.nameGu %></b><small>Admin panel</small></span></a>
+  <nav aria-label="Admin menu">
+    <% groups.forEach(([label, links]) => { %>
+      <% if (label) { %><p><%= label %></p><% } %>
+      <% links.forEach(([href, name, text]) => { %><a href="<%= href %>" <%- href === here ? 'aria-current="page"' : '' %>><%- icon(name) %><%= text %><% if (href === '/admin/enquiries' && newEnquiries) { %><em><%= newEnquiries %></em><% } %></a><% }); %>
+    <% }); %>
+  </nav>
+</aside>
+<button class="side-shade" type="button" data-menu-close aria-label="Close menu"></button>
+<div class="work">
+  <header class="work-bar">
+    <button class="menu-btn" type="button" data-menu aria-controls="admin-menu" aria-expanded="false" aria-label="Menu"><%- icon('menu') %></button>
+    <form class="top-search" method="get" action="/admin/families" role="search">
+      <%- icon('search') %><input type="search" name="q" value="<%= locals.q || '' %>" maxlength="80" lang="gu" placeholder="નામ, ગામ અથવા કુટુંબ નંબરથી શોધો" aria-label="Search families">
+    </form>
+    <a class="bar-link" href="/" target="_blank" rel="noopener"><%- icon('external') %><span>View website</span></a>
+    <form method="post" action="/admin/logout"><button class="bar-link" type="submit"><%- icon('logout') %><span>Logout</span></button></form>
+  </header>
+  <main id="main" class="admin-main">
+    <% if (locals.flash) { %><p class="alert alert-ok" role="status"><%- icon('check') %><span><%= flash %></span></p><% } %>
+    <% if (locals.error) { %><p class="alert alert-error" role="alert"><%= error %></p><% } %>

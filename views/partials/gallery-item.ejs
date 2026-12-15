@@ -1,0 +1,5 @@
+<% const src = item.photo ? `/photos/${item.photo}` : `/images/${item.image}.jpg`; %>
+<button type="button" class="gallery-item" data-item data-category="<%= item.category %>" data-image="<%= src %>" data-caption="<%= item.title %><%= item.photo ? '' : ' · Sample photograph' %>" aria-label="View photo: <%= item.title %>">
+  <img src="<%= src %>" alt="<%= item.title %><%= item.photo ? '' : ' — representative photograph' %>" width="800" height="600" loading="lazy">
+  <span class="gallery-caption"><%= item.title %></span>
+</button>

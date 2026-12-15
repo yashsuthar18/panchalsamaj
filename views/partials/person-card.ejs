@@ -1,0 +1,6 @@
+<article class="person-card">
+  <span class="person-avatar"><%- icon('user') %></span>
+  <% if (person.roleGu) { %><p class="person-role-gu" lang="gu"><%= person.roleGu %></p><% } %>
+  <h3><%= person.name || 'Name to be announced' %></h3>
+  <p class="person-role"><%= person.role %></p>
+</article>

@@ -1,0 +1,11 @@
+<article class="event-card">
+  <div class="event-date<%= event.day ? '' : ' is-pending' %>">
+    <% if (event.day) { %><strong><%= event.day %></strong><span><%= event.month %></span><% } else { %><%- icon('calendar') %><span>Date soon</span><% } %>
+  </div>
+  <div class="event-body">
+    <% if (event.titleGu) { %><p class="event-gu" lang="gu"><%= event.titleGu %></p><% } %>
+    <h3><%= event.title %></h3>
+    <% if (event.text) { %><p><%= event.text %></p><% } %>
+    <% if (event.place) { %><span class="event-place"><%- icon('pin') %><%= event.place %></span><% } %>
+  </div>
+</article>

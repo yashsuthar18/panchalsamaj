@@ -1,0 +1,10 @@
+node_modules/
+.env
+*.log
+.DS_Store
+.npm-cache/
+.reference/
+data/families.json
+data/families.json.tmp
+data/backups/
+data/photos/

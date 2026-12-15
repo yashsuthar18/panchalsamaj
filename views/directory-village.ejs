@@ -1,0 +1,54 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="main" lang="gu">
+  <section class="page-hero">
+    <div class="container">
+      <p class="kicker"><%= sideInfo.nameGu || sideInfo.name %></p>
+      <h1><%= villageName(vil) %> ગામના પરિવારો</h1>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">હોમ</a><span aria-hidden="true">/</span>
+        <a href="/directory/<%= sideInfo.id %>"><%= sideInfo.nameGu || sideInfo.name %></a><span aria-hidden="true">/</span>
+        <span aria-current="page"><%= villageName(vil) %></span>
+      </nav>
+    </div>
+  </section>
+
+  <section class="section dir-page">
+    <div class="container">
+      <div class="dir-topbar">
+        <a class="btn-back" href="/directory/<%= sideInfo.id %>"><%- icon('left') %> <%= sideInfo.nameGu || sideInfo.name %>નાં ગામો પર પાછા જાઓ</a>
+        <%- include('partials/village-select', { currentVillage: vil.id }) %>
+      </div>
+      <div class="dir-card">
+        <div class="dir-card-head">
+          <h2>પરિવારોની યાદી</h2>
+          <span class="village-count"><% if (counts.pending) { %><%= counts.families %> પરિવારમાંથી <%= families.length %>ની વિગત ઉમેરાઈ છે<% } else { %><%= families.length %> પરિવાર · <%= members %> સભ્યો<% } %></span>
+        </div>
+        <% if (families.length) { %>
+          <div class="table-wrap">
+            <table class="dir-table families-table">
+              <thead>
+                <tr><th scope="col" class="num">ક્રમ</th><th scope="col" class="num">કુટુંબ નં.</th><th scope="col">કુટુંબના મુખ્ય</th><th scope="col" class="num">સભ્યો</th><th scope="col" class="city-col">હાલનું રહેઠાણ</th><th scope="col" class="go-col"><span class="visually-hidden">વિગત</span></th></tr>
+              </thead>
+              <tbody>
+                <% families.forEach((f, i) => { const link = `/directory/family/${f.id}`; %>
+                  <tr data-href="<%= link %>">
+                    <td class="num"><%= i + 1 %></td>
+                    <td class="num"><%= f.no %></td>
+                    <th scope="row"><a href="<%= link %>"><%= headOf(f).name %></a></th>
+                    <td class="num"><b><%= f.members.length %></b></td>
+                    <td class="city-col"><%= f.city || '—' %></td>
+                    <td class="go-col"><span class="row-go">વિગત જુઓ <%- icon('right') %></span></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <p class="village-empty">આ ગામના પરિવારોની માહિતી ટૂંક સમયમાં ઉમેરાશે.</p>
+        <% } %>
+      </div>
+    </div>
+  </section>
+</main>
+<%- include('partials/footer') %>

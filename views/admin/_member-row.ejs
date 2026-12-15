@@ -1,0 +1,15 @@
+<div class="member" data-member-row>
+  <input type="hidden" name="m_id" value="<%= m.id || '' %>">
+  <div class="member-head"><strong>સભ્ય <span data-member-no><%= i + 1 %></span></strong><button type="button" class="act act-danger" data-remove-member lang="en" title="આ સભ્યને દૂર કરો"><%- icon('trash') %>Remove</button></div>
+  <label class="two">પૂરું નામ<input name="m_name" value="<%= m.name || '' %>" maxlength="100" placeholder="દા.ત. પંચાલ રમેશભાઈ કાંતિલાલ"></label>
+  <label>પિયર<input name="m_piyar" value="<%= m.piyar || '' %>" maxlength="60" placeholder="પરિણીત બહેનો માટે"></label>
+  <label>સંબંધ<select name="m_relation"><% RELATIONS.forEach(r => { %><option value="<%= r %>" <%- r === (m.relation || '') ? 'selected' : '' %>><%= gu('relation', r) %></option><% }); %></select></label>
+  <label>જન્મ તારીખ<input type="date" name="m_dob" value="<%= m.dob || '' %>"></label>
+  <label>અથવા ઉંમર<input name="m_age" value="<%= m.dob ? '' : (ageOf(m) || m.age || '') %>" maxlength="3" inputmode="numeric" placeholder="તારીખ ન હોય તો"></label>
+  <label>અભ્યાસ<input name="m_education" value="<%= m.education || '' %>" maxlength="80" placeholder="દા.ત. ધો. 12"></label>
+  <label>વૈવાહિક દરજ્જો<select name="m_marital"><option value="">—</option><% MARITAL.forEach(s => { %><option value="<%= s %>" <%- s === m.marital ? 'selected' : '' %>><%= gu('marital', s) %></option><% }); %></select></label>
+  <label class="two">અલગ સરનામું<input name="m_address" value="<%= m.address || '' %>" maxlength="250" placeholder="પરિવારથી અલગ રહેતા હોય તો જ"></label>
+  <label>ફોન નંબર<input type="tel" name="m_mobile" value="<%= m.mobile || '' %>" maxlength="15" inputmode="numeric"></label>
+  <label>વ્યવસાયનો ફોન<input type="tel" name="m_workPhone" value="<%= m.workPhone || '' %>" maxlength="15" inputmode="numeric"></label>
+  <label class="two">વ્યવસાય તથા સરનામું<input name="m_occupation" value="<%= m.occupation || '' %>" maxlength="160" placeholder="દા.ત. નોકરી, સાબરડેરી"></label>
+</div>

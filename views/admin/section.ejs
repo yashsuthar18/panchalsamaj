@@ -1,0 +1,76 @@
+<%- include('_top') %>
+<%
+const thumb = item => (item.photo ? `/photos/${item.photo}` : item.image ? `/images/${item.image}.jpg` : '');
+const cell = (item, field) => {
+  const value = shown(item, field);
+  if (field.type === 'select') return field.options[value] || '—';
+  if (field.type === 'date') return value ? value.split('-').reverse().join('-') : 'બાકી';
+  return value || field.empty || '—';
+};
+const [main, ...rest] = section.fields.filter(f => f.type !== 'photo');
+const hasPhoto = section.fields.some(f => f.type === 'photo');
+%>
+<div class="page-head">
+  <div><h1><%= section.title %> <small><%= list.length %></small></h1><p lang="gu"><%= section.help %></p></div>
+  <div class="head-acts">
+    <a class="btn btn-ghost" href="<%= section.page %>" target="_blank" rel="noopener"><%- icon('eye') %>View page</a>
+    <a class="btn btn-primary" href="/admin/<%= name %>?add"><%- icon('plus') %>Add <%= section.one %></a>
+  </div>
+</div>
+
+<% if (form) { %>
+  <form class="panel edit-panel" method="post" action="/admin/<%= name %>" lang="gu" data-edit-form>
+    <h2 lang="en"><%= form.id ? 'Edit' : 'Add' %> <%= section.one %></h2>
+    <input type="hidden" name="id" value="<%= form.id || '' %>">
+    <div class="fields">
+      <% section.fields.forEach((f, i) => { const value = shown(form, f); %>
+        <% if (f.type === 'photo') { %>
+          <label class="wide"><%= f.label %> <% if (!form.id) { %><i>*</i><% } else { %><small>બદલવો હોય તો જ પસંદ કરો</small><% } %><input type="file" accept="image/jpeg,image/png,image/webp" data-photo-input <%- form.id ? '' : 'required' %>></label>
+          <input type="hidden" name="photo">
+        <% } else { %>
+          <label class="<%= f.wide ? 'wide' : '' %>"><%= f.label %> <% if (f.required) { %><i>*</i><% } %>
+            <% if (f.type === 'select') { %>
+              <select name="<%= f.key %>" required><option value="">પસંદ કરો</option><% Object.entries(f.options).forEach(([key, label]) => { %><option value="<%= key %>" <%- key === value ? 'selected' : '' %>><%= label %></option><% }); %></select>
+            <% } else if (f.type === 'textarea') { %>
+              <textarea name="<%= f.key %>" rows="3" maxlength="<%= f.max %>"><%= value %></textarea>
+            <% } else { %>
+              <input name="<%= f.key %>" value="<%= value %>" type="<%= ['date', 'number'].includes(f.type) ? f.type : 'text' %>"<% if (f.type === 'number') { %> min="<%= f.min %>" max="<%= f.highest %>"<% } else if (f.max) { %> maxlength="<%= f.max %>"<% } %> placeholder="<%= f.placeholder || '' %>" <%- f.required ? 'required' : '' %> <%- i === 0 ? 'autofocus' : '' %>>
+            <% } %>
+            <% if (f.hint) { %><small><%= f.hint %></small><% } %>
+          </label>
+        <% } %>
+      <% }); %>
+    </div>
+    <% if (hasPhoto) { const src = thumb(form); %><img class="photo-preview" data-photo-preview src="<%= src %>" alt="" <%- src ? '' : 'hidden' %>><% } %>
+    <div class="form-end" lang="en"><button class="btn btn-primary" type="submit"><%- icon('save') %>Save</button><a class="btn btn-ghost" href="/admin/<%= name %>">Cancel</a></div>
+  </form>
+<% } %>
+
+<% if (!list.length) { %>
+  <p class="none" lang="gu">હજુ કંઈ ઉમેરેલું નથી. <a href="/admin/<%= name %>?add">પહેલું ઉમેરો</a></p>
+<% } else { %>
+  <div class="table-box">
+    <table class="data" lang="gu">
+      <thead><tr><th class="num">ક્રમ</th><% if (hasPhoto) { %><th>ફોટો</th><% } %><th><%= main.label %></th><% rest.forEach(f => { %><th><%= f.label %></th><% }); %><% if (section.canHide) { %><th>સ્થિતિ</th><% } %><th><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+        <% list.forEach((item, i) => { const sample = item.sample || (hasPhoto && !item.photo); const action = `/admin/${name}/${item.id}`; %>
+          <tr class="<%= section.canHide && !item.active ? 'is-off' : '' %> <%= form?.id === item.id ? 'is-editing' : '' %>">
+            <td class="num" data-label="ક્રમ"><%= i + 1 %></td>
+            <% if (hasPhoto) { %><td data-label="ફોટો"><img class="thumb" src="<%= thumb(item) %>" alt="" width="64" height="44" loading="lazy"></td><% } %>
+            <th scope="row" data-label="<%= main.label %>"><span><%= cell(item, main) %><% if (sample) { %> <em class="pill is-part">નમૂનો</em><% } %></span></th>
+            <% rest.forEach(f => { %><td data-label="<%= f.label %>"<%- f.type === 'textarea' ? ' class="long"' : '' %>><%= cell(item, f) %></td><% }); %>
+            <% if (section.canHide) { %><td data-label="સ્થિતિ"><span class="pill <%= item.active ? 'is-done' : '' %>"><%= item.active ? 'ચાલુ' : 'છુપાયેલી' %></span></td><% } %>
+            <td><div class="acts" lang="en">
+              <form method="post" action="<%= action %>/move"><input type="hidden" name="dir" value="up"><button class="act act-icon" type="submit" title="ઉપર ખસેડો" aria-label="Move up" <%- i === 0 ? 'disabled' : '' %>><%- icon('up') %></button></form>
+              <form method="post" action="<%= action %>/move"><input type="hidden" name="dir" value="down"><button class="act act-icon" type="submit" title="નીચે ખસેડો" aria-label="Move down" <%- i === list.length - 1 ? 'disabled' : '' %>><%- icon('down') %></button></form>
+              <% if (section.canHide) { %><form method="post" action="<%= action %>/toggle"><button class="act" type="submit" title="<%= item.active ? 'વેબસાઇટ પરથી છુપાવો' : 'વેબસાઇટ પર દેખાડો' %>"><%- icon(item.active ? 'hide' : 'eye') %><%= item.active ? 'Hide' : 'Show' %></button></form><% } %>
+              <a class="act" href="/admin/<%= name %>?edit=<%= item.id %>" title="સુધારો"><%- icon('edit') %>Edit</a>
+              <form method="post" action="<%= action %>/delete" data-confirm="“<%= cell(item, main) %>” કાઢી નાખવું છે?"><button class="act act-danger" type="submit" title="કાઢી નાખો"><%- icon('trash') %>Delete</button></form>
+            </div></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+<%- include('_bottom') %>

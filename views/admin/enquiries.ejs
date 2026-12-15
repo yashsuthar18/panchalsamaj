@@ -1,0 +1,30 @@
+<%- include('_top') %>
+<div class="page-head">
+  <div><h1>Enquiries <small><%= list.length %></small></h1><p lang="gu">Contact અને Matrimonial પેજના ફોર્મમાંથી આવેલા સંદેશ. નંબર દબાવીને ફોન કરો, કામ પતે એટલે Done દબાવો.</p></div>
+</div>
+<% if (!list.length) { %>
+  <p class="none" lang="gu">હજુ કોઈ સંદેશ આવ્યો નથી.</p>
+<% } else { %>
+  <div class="table-box">
+    <table class="data" lang="gu">
+      <thead><tr><th>તારીખ</th><th>નામ</th><th>ફોન</th><th>ગામ</th><th>વિષય</th><th>સંદેશ</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+        <% list.forEach(e => { %>
+          <tr class="<%= e.done ? 'is-off' : 'is-new' %>">
+            <td data-label="તારીખ"><%= new Date(e.at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) %></td>
+            <th scope="row" data-label="નામ"><%= e.name %></th>
+            <td data-label="ફોન"><a class="tel" href="tel:<%= e.phone %>"><%= e.phone %></a></td>
+            <td data-label="ગામ"><%= e.native || '—' %></td>
+            <td data-label="વિષય"><%= e.subject %></td>
+            <td data-label="સંદેશ" class="long message"><%= e.message || '—' %></td>
+            <td><div class="acts" lang="en">
+              <form method="post" action="/admin/enquiries/<%= e.id %>/toggle"><button class="act" type="submit" title="<%= e.done ? 'ફરી નવો બતાવો' : 'કામ પતી ગયું' %>"><%- icon(e.done ? 'mail' : 'check') %><%= e.done ? 'Mark new' : 'Done' %></button></form>
+              <form method="post" action="/admin/enquiries/<%= e.id %>/delete" data-confirm="<%= e.name %> નો સંદેશ કાઢી નાખવો છે?"><button class="act act-danger" type="submit" title="કાઢી નાખો"><%- icon('trash') %>Delete</button></form>
+            </div></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+<%- include('_bottom') %>

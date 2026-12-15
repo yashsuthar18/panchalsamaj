@@ -1,0 +1,50 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="main">
+  <%- include('partials/page-hero', { heading: 'Contact', gu: 'સંપર્ક' }) %>
+
+  <section class="section">
+    <div class="container">
+      <div class="contact-cards">
+        <article class="info-card">
+          <span class="pillar-icon"><%- icon('pin') %></span>
+          <h3>Samaj office</h3>
+          <p><%= site.contact.address || 'Office address to be announced.' %></p>
+        </article>
+        <article class="info-card">
+          <span class="pillar-icon"><%- icon('phone') %></span>
+          <h3>Phone</h3>
+          <p><% if (site.contact.phone) { %><a href="tel:<%= site.contact.phone %>"><%= site.contact.phone %></a><% } else { %>Phone number to be announced.<% } %></p>
+        </article>
+        <article class="info-card">
+          <span class="pillar-icon"><%- icon('mail') %></span>
+          <h3>Email</h3>
+          <p><% if (site.contact.email) { %><a href="mailto:<%= site.contact.email %>"><%= site.contact.email %></a><% } else { %>Email address to be announced.<% } %></p>
+        </article>
+        <article class="info-card">
+          <span class="pillar-icon"><%- icon('clock') %></span>
+          <h3>Office hours</h3>
+          <p><%= site.contact.hours || 'Office hours to be announced.' %></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tint">
+    <div class="container form-layout">
+      <div>
+        <%- include('partials/section-head', { gu: 'સામાન્ય પ્રશ્નો', heading: 'Common questions', align: 'left' }) %>
+        <div class="faq-list">
+          <% site.questions.forEach((item, index) => { %>
+            <details <%- index === 0 ? 'open' : '' %>>
+              <summary><%= item.question %></summary>
+              <p><%= item.answer %></p>
+            </details>
+          <% }); %>
+        </div>
+      </div>
+      <%- include('partials/enquiry-form', { formId: 'enquiry' }) %>
+    </div>
+  </section>
+</main>
+<%- include('partials/footer') %>

@@ -1,0 +1,48 @@
+<%- include('_top') %>
+<% const listLink = `/admin/families${fam.village ? `?village=${fam.village}` : ''}`; %>
+<div class="page-head">
+  <div><h1><%= fam.id ? 'Edit family' : 'Add family' %><% if (fam.id) { %> <small lang="gu">કુટુંબ નં. <%= fam.no %></small><% } %></h1><p lang="gu">પુસ્તિકા પ્રમાણે લખો. જેનો સંબંધ “પોતે” હોય તેનું નામ પરિવારના નામ તરીકે દેખાય છે. ખાલી નામવાળી લાઇન સેવ નહીં થાય.</p></div>
+  <div class="head-acts">
+    <a class="btn btn-ghost" href="<%= listLink %>"><%- icon('left') %>Back to list</a>
+    <% if (fam.id) { %>
+      <form method="post" action="/admin/family/<%= fam.id %>/delete" data-confirm="આ પરિવાર અને તેના બધા સભ્યો કાઢી નાખવા છે?"><button class="btn btn-danger" type="submit"><%- icon('trash') %>Delete family</button></form>
+    <% } %>
+  </div>
+</div>
+
+<form method="post" action="/admin/family/<%= fam.id || 'new' %>" lang="gu" data-edit-form>
+  <section class="panel">
+    <h2>પરિવારની વિગત</h2>
+    <div class="fields">
+      <label>ગામ <i>*</i>
+        <select name="village" required>
+          <option value="">ગામ પસંદ કરો</option>
+          <% [...new Set(villages.map(v => v.side))].forEach(sideId => { %>
+            <optgroup label="<%= side(sideId)?.nameGu || side(sideId)?.name %>">
+              <% villages.filter(v => v.side === sideId).forEach(v => { %><option value="<%= v.id %>" <%- v.id === fam.village ? 'selected' : '' %>><%= villageName(v) %></option><% }); %>
+            </optgroup>
+          <% }); %>
+        </select>
+      </label>
+      <label>કુટુંબ નંબર<input name="no" value="<%= fam.no || '' %>" maxlength="5" inputmode="numeric" pattern="[0-9]*" placeholder="ખાલી રાખો તો આપોઆપ"></label>
+      <label>હાલનું રહેઠાણ (શહેર)<input name="city" value="<%= fam.city || '' %>" maxlength="60" placeholder="દા.ત. અમદાવાદ"></label>
+      <label>ઘરનો / બીજો ફોન<input type="tel" name="phone" value="<%= fam.phone || '' %>" maxlength="15" inputmode="numeric"></label>
+      <label class="wide">હાલનું સરનામું<input name="address" value="<%= fam.address || '' %>" maxlength="250"></label>
+      <label class="wide">નોંધ (જરૂર હોય તો)<input name="note" value="<%= fam.note || '' %>" maxlength="300"></label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>પરિવારના સભ્યો</h2>
+    <div data-member-rows><% fam.members.forEach((m, i) => { %><%- include('_member-row', { m, i }) %><% }); %></div>
+    <template id="member-template"><%- include('_member-row', { m: { relation: 'Son' }, i: 0 }) %></template>
+    <button type="button" class="btn btn-maroon" data-add-member lang="en"><%- icon('plus') %>Add member</button>
+  </section>
+
+  <div class="save-bar" lang="en">
+    <button class="btn btn-primary" type="submit"><%- icon('save') %>Save family</button>
+    <% if (!fam.id) { %><button class="btn btn-maroon" type="submit" name="then" value="next" title="સેવ કરીને એ જ ગામનો આગળનો પરિવાર ખોલે"><%- icon('plus') %>Save &amp; add next</button><% } %>
+    <a class="btn btn-ghost" href="<%= listLink %>">Cancel</a>
+  </div>
+</form>
+<%- include('_bottom') %>

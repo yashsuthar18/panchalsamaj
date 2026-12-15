@@ -1,0 +1,50 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="main">
+  <%- include('partials/page-hero', { heading: 'Events & News', gu: 'કાર્યક્રમો અને સમાચાર' }) %>
+
+  <section class="section">
+    <div class="container">
+      <div class="event-list event-list-two">
+        <% site.events.forEach(event => { %>
+          <%- include('partials/event-card', { event }) %>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tint" id="notices">
+    <div class="container">
+      <%- include('partials/section-head', { gu: 'સૂચના બોર્ડ', heading: 'Notice board' }) %>
+      <div class="notice-grid">
+        <% site.notices.forEach(notice => { %>
+          <article class="info-card">
+            <span class="tag"><%= notice.category %></span>
+            <h3><%= notice.title %></h3>
+            <p><%= notice.text %></p>
+          </article>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="students">
+    <div class="container about-grid">
+      <div class="about-photo">
+        <img src="/images/library.jpg" alt="Shelves of books in a library, representative photograph" width="800" height="900" loading="lazy">
+        <div class="about-badge"><strong lang="gu">શિક્ષણ એ જ સાચી સંપત્તિ</strong><span>Education is true wealth</span></div>
+      </div>
+      <div class="about-copy">
+        <%- include('partials/section-head', { gu: 'વિદ્યાર્થી સહાય', heading: 'Student support', align: 'left' }) %>
+        <p class="lead">The samaj encourages every student to study further and recognises those who do well.</p>
+        <ul class="feature-list">
+          <% site.studentSupport.forEach(item => { %>
+            <li><span class="pillar-icon"><%- icon('book') %></span><div><h3><%= item.title %></h3><p><%= item.text %></p></div></li>
+          <% }); %>
+        </ul>
+        <a class="btn btn-maroon" href="/contact#enquiry">Student enquiry <%- icon('arrow') %></a>
+      </div>
+    </div>
+  </section>
+</main>
+<%- include('partials/footer') %>

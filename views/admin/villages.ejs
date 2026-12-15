@@ -1,0 +1,57 @@
+<%- include('_top') %>
+<div class="page-head">
+  <div><h1>Villages</h1><p lang="gu">ગામ પુસ્તિકાના ક્રમમાં છે. “ઉમેરાયા” માં દેખાય છે કે પુસ્તિકાના કેટલા પરિવાર વેબસાઇટ પર આવી ગયા.</p></div>
+  <a class="btn btn-primary" href="/admin/villages?add"><%- icon('plus') %>Add village</a>
+</div>
+
+<% if (form) { %>
+  <form class="panel edit-panel" method="post" action="/admin/villages" lang="gu" data-edit-form>
+    <h2><%= form.id ? `${villageName(form)} — સુધારો` : 'નવું ગામ ઉમેરો' %></h2>
+    <input type="hidden" name="id" value="<%= form.id || '' %>">
+    <div class="fields">
+      <label class="wide">ગામનું નામ <i>*</i><input name="nameGu" value="<%= form.nameGu || form.name || '' %>" maxlength="60" required autofocus placeholder="દા.ત. કાંસા"></label>
+      <label>વિભાગ <i>*</i><select name="side" required><% sides.forEach(s => { %><option value="<%= s.id %>" <%- s.id === form.side ? 'selected' : '' %>><%= s.nameGu || s.name %></option><% }); %></select></label>
+      <% [['from', 'કુટુંબ નં. થી'], ['to', 'કુટુંબ નં. સુધી'], ['bookFamilies', 'પુસ્તિકામાં કુટુંબ'], ['bookMembers', 'પુસ્તિકામાં સભ્યો']].forEach(([key, label]) => { %><label class="short"><%= label %><input name="<%= key %>" value="<%= form[key] || '' %>" maxlength="5" inputmode="numeric"></label><% }); %>
+    </div>
+    <div class="form-end" lang="en"><button class="btn btn-primary" type="submit"><%- icon('save') %>Save</button><a class="btn btn-ghost" href="/admin/villages">Cancel</a></div>
+  </form>
+<% } %>
+
+<div class="toolbar"><label class="grow"><span lang="gu">ગામ શોધો</span><input type="search" data-row-filter lang="gu" placeholder="ગામનું નામ લખો"></label></div>
+
+<% sides.forEach(s => { const list = villagesOfSide(s.id); %>
+  <h2 class="group-title" lang="gu"><%= s.nameGu || s.name %> <small><%= list.length %> ગામ</small></h2>
+  <% if (!list.length) { %><p class="none" lang="gu">હજુ કોઈ ગામ નથી.</p><% } else { %>
+  <div class="table-box">
+    <table class="data" lang="gu">
+      <thead><tr><th class="num">ક્રમ</th><th>ગામ</th><th>કુટુંબ નંબર</th><th class="num">પુસ્તિકામાં કુટુંબ</th><th class="num">સભ્યો</th><th>ઉમેરાયા</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+        <% list.forEach((v, i) => { const entered = villageCounts(v).entered; const total = Math.max(v.bookFamilies || 0, entered); %>
+          <tr data-row-text="<%= v.nameGu %> <%= v.name %>">
+            <td class="num" data-label="ક્રમ"><%= i + 1 %></td>
+            <th scope="row" data-label="ગામ"><a href="/admin/families?village=<%= v.id %>"><%= villageName(v) %></a></th>
+            <td data-label="કુટુંબ નંબર"><%= v.from ? `${v.from} થી ${v.to || v.from}` : '—' %></td>
+            <td class="num" data-label="કુટુંબ"><%= v.bookFamilies || '—' %></td>
+            <td class="num" data-label="સભ્યો"><%= v.bookMembers || '—' %></td>
+            <td data-label="ઉમેરાયા"><span class="pill <%= total && entered >= total ? 'is-done' : entered ? 'is-part' : '' %>"><%= entered %> / <%= total %></span></td>
+            <td><div class="acts" lang="en">
+              <a class="act" href="/admin/family/new?village=<%= v.id %>" title="આ ગામમાં પરિવાર ઉમેરો"><%- icon('plus') %>Family</a>
+              <a class="act" href="/admin/villages?edit=<%= v.id %>" title="ગામની વિગત સુધારો"><%- icon('edit') %>Edit</a>
+              <form method="post" action="/admin/villages/<%= v.id %>/delete" data-confirm="ગામ <%= villageName(v) %> કાઢી નાખવું છે?"><button class="act act-danger" type="submit" <%- entered ? 'disabled title="પહેલાં આ ગામના પરિવાર કાઢો અથવા બીજે ખસેડો"' : 'title="ગામ કાઢી નાખો"' %>><%- icon('trash') %>Delete</button></form>
+            </div></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+<% }); %>
+
+<form class="panel" method="post" action="/admin/sides" lang="gu">
+  <h2>વિભાગનાં નામ</h2>
+  <div class="fields">
+    <% sides.forEach((s, i) => { %><label>વિભાગ <%= i + 1 %><input name="<%= s.id %>_nameGu" value="<%= s.nameGu %>" maxlength="40"></label><% }); %>
+  </div>
+  <div class="form-end" lang="en"><button class="btn btn-maroon" type="submit"><%- icon('save') %>Save names</button></div>
+</form>
+<%- include('_bottom') %>

@@ -1,0 +1,6 @@
+<form class="dir-search" action="/directory/<%= locals.sideInfo ? sideInfo.id : '' %>" method="get" role="search">
+  <label class="visually-hidden" for="dir-q">નામ શોધો</label>
+  <%- icon('search') %>
+  <input id="dir-q" type="search" name="q" value="<%= locals.q || '' %>" placeholder="નામ, ગામ અથવા કુટુંબ નંબર લખો…" lang="gu" minlength="2" maxlength="80" required autocomplete="off">
+  <button class="btn btn-primary" type="submit">શોધો</button>
+</form>

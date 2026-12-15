@@ -1,0 +1,65 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="main">
+  <%- include('partials/page-hero', { heading: 'About Samaj', gu: 'આપણો પરિચય' }) %>
+
+  <section class="section">
+    <div class="container about-grid">
+      <div class="about-photo">
+        <img src="/images/celebration.jpg" alt="A venue decorated for a gathering, representative photograph" width="800" height="900" loading="lazy">
+        <div class="about-badge"><strong lang="gu"><%= site.greeting %></strong><span>Children of Lord Vishwakarma</span></div>
+      </div>
+      <div class="about-copy">
+        <%- include('partials/section-head', { gu: 'સમાજ વિશે', heading: 'Who we are', align: 'left' }) %>
+        <p class="lead">The Panchal community traditionally reveres Lord Vishwakarma, the divine architect, and has long been known for craftsmanship — working in metal, wood and engineering.</p>
+        <p>Today our families are engineers, entrepreneurs, teachers, professionals and artisans, living in villages and cities across the region. Panchal Samaj exists to keep these families connected and to make sure that no one in the samaj has to move ahead alone.</p>
+        <p>The official history of the samaj, its founding members and registration details will be published here once approved by the committee.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tint pattern">
+    <div class="container">
+      <%- include('partials/section-head', { gu: 'ધ્યેય અને દૃષ્ટિ', heading: 'Vision & mission' }) %>
+      <div class="two-cards">
+        <article class="info-card">
+          <span class="pillar-icon"><%- icon('sun') %></span>
+          <h3>Our vision <small lang="gu">દૃષ્ટિ</small></h3>
+          <p>An educated, united and self-reliant samaj in which every family feels supported and every child has the opportunity to progress.</p>
+        </article>
+        <article class="info-card">
+          <span class="pillar-icon"><%- icon('file') %></span>
+          <h3>Our mission <small lang="gu">ધ્યેય</small></h3>
+          <p>To connect families through a common directory, encourage education, organise cultural and religious occasions, and offer help to members in need.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <%- include('partials/section-head', { gu: 'આપણા ચાર સ્તંભ', heading: 'Our values' }) %>
+      <div class="pillar-grid">
+        <% site.pillars.forEach(pillar => { %>
+          <article class="pillar-card">
+            <span class="pillar-icon"><%- icon(pillar.icon) %></span>
+            <h3><span lang="gu"><%= pillar.titleGu %></span> <small><%= pillar.title %></small></h3>
+            <p><%= pillar.text %></p>
+          </article>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="container cta-single">
+      <h2>Be a part of your samaj</h2>
+      <p lang="gu">સમાજ સાથે જોડાઓ, સમાજને મજબૂત બનાવો.</p>
+      <div class="hero-actions">
+        <a class="btn btn-light" href="/directory">Family Directory</a>
+        <a class="btn btn-outline-light" href="/contact">Contact the office</a>
+      </div>
+    </div>
+  </section>
+</main>
+<%- include('partials/footer') %>

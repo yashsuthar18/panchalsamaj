@@ -1,0 +1,64 @@
+<%- include('_top') %>
+<%
+const tiles = [
+  ['/admin/family/new', 'plus', 'Add family', 'પુસ્તિકામાંથી નવો પરિવાર અને તેના સભ્યો ઉમેરો'],
+  ['/admin/families', 'edit', 'Edit families', 'પરિવાર શોધો, વિગત સુધારો અથવા કાઢી નાખો'],
+  ['/admin/villages', 'pin', 'Villages', 'ગામ ઉમેરો અને કયા ગામનું કામ બાકી છે તે જુઓ'],
+  ['/admin/enquiries', 'mail', 'Enquiries', 'વેબસાઇટના ફોર્મમાંથી આવેલા સંદેશ વાંચો અને ફોન કરો'],
+  ['/admin/announcements', 'megaphone', 'Announcements', 'મેનુ નીચેની પીળી પટ્ટીમાં ફરતી જાહેરાત'],
+  ['/admin/events', 'calendar', 'Events', 'કાર્યક્રમનું નામ, તારીખ અને સ્થળ મૂકો'],
+  ['/admin/notices', 'file', 'Notices', 'સૂચના બોર્ડ પર સમાજની સૂચના લખો'],
+  ['/admin/committee', 'briefcase', 'Committee', 'પ્રમુખ, મંત્રી અને કારોબારી સભ્યોનાં નામ'],
+  ['/admin/matrimonial', 'heart', 'Matrimonial', 'યુવક-યુવતીના લગ્ન પરિચય'],
+  ['/admin/gallery', 'image', 'Gallery', 'સમાજના પ્રસંગોના ફોટા મૂકો'],
+  ['/admin/settings', 'phone', 'Contact & settings', 'ફોન, સરનામું, WhatsApp બટન અને મંત્ર'],
+  ['/admin/backup', 'download', 'Download backup', 'બધા ડેટાની એક કોપી કમ્પ્યુટરમાં સેવ કરો']
+];
+%>
+<div class="page-head">
+  <div><h1>Dashboard</h1><p>Last updated: <%= stats.updatedAt ? new Date(stats.updatedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }) : 'never' %></p></div>
+  <a class="btn btn-primary" href="/admin/family/new"><%- icon('plus') %>Add family</a>
+</div>
+
+<div class="stats">
+  <a href="/admin/families"><%- icon('users') %><span><strong><%= stats.families %></strong> Families</span></a>
+  <a href="/admin/families"><%- icon('user') %><span><strong><%= stats.members %></strong> Members</span></a>
+  <a href="/admin/villages"><%- icon('pin') %><span><strong><%= stats.villages %></strong> Villages</span></a>
+  <a href="/admin/announcements"><%- icon('megaphone') %><span><strong><%= live %></strong> Live announcements</span></a>
+</div>
+
+<div class="dash">
+  <div>
+  <section class="panel">
+    <h2>What do you want to do? <small lang="gu">શું કરવું છે?</small></h2>
+    <div class="tiles">
+      <% tiles.forEach(([href, name, title, text]) => { %>
+        <a href="<%= href %>"><%- icon(name) %><span><b><%= title %></b><small lang="gu"><%= text %></small></span></a>
+      <% }); %>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Button guide <small lang="gu">કયું બટન શું કરે?</small></h2>
+    <dl class="guide">
+      <% [['plus', 'Add', 'નવું ઉમેરે'], ['edit', 'Edit', 'લખેલું સુધારે'], ['save', 'Save', 'ફેરફાર સાચવે, તરત વેબસાઇટ પર દેખાય'], ['eye', 'View', 'વેબસાઇટ પર કેવું દેખાય તે બતાવે'], ['hide', 'Hide', 'જાહેરાત છુપાવે, કાઢે નહીં'], ['up', 'Up / Down', 'ક્રમ ઉપર-નીચે કરે'], ['trash', 'Delete', 'કાયમ માટે કાઢે, પહેલાં પૂછે']].forEach(([name, label, text]) => { %>
+        <div><dt><%- icon(name) %><%= label %></dt><dd lang="gu"><%= text %></dd></div>
+      <% }); %>
+    </dl>
+  </section>
+  </div>
+  <div>
+    <section class="panel">
+      <h2>To complete <small lang="gu">શું બાકી છે?</small></h2>
+      <% if (todo.length) { %>
+        <ul class="todo" lang="gu"><% todo.forEach(t => { %><li><a href="<%= t.href %>"><span><%= t.text %></span><%- icon('right') %></a></li><% }); %></ul>
+      <% } else { %><p class="all-done" lang="gu"><%- icon('check') %>બધું પૂરું છે.</p><% } %>
+    </section>
+    <section class="panel">
+      <h2>Directory progress <small lang="gu">પુસ્તિકામાંથી કેટલું ઉમેરાયું?</small></h2>
+      <% progress.forEach(p => { %>
+        <div class="progress"><p><b lang="gu"><%= p.name %></b><span lang="gu"><%= p.entered %> / <%= p.total %> પરિવાર</span></p><div role="progressbar" aria-label="<%= p.name %>" aria-valuenow="<%= p.percent %>" aria-valuemin="0" aria-valuemax="100"><i style="width: <%= p.percent %>%"></i></div></div>
+      <% }); %>
+    </section>
+  </div>
+</div>
+<%- include('_bottom') %>

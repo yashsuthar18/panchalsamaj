@@ -1,0 +1,156 @@
+﻿<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="main">
+
+  <section class="hero" aria-roledescription="carousel" aria-label="Highlights">
+    <div class="hero-slides">
+      <% site.slides.forEach((slide, index) => { %>
+        <div class="hero-slide<%= index === 0 ? ' is-active' : '' %>" role="group" aria-roledescription="slide" aria-label="<%= index + 1 %> of <%= site.slides.length %>">
+          <img src="/images/<%= slide.image %>.jpg" alt="<%= slide.alt %>" width="1600" height="900" <%- index ? 'loading="lazy"' : 'fetchpriority="high"' %>>
+          <div class="container hero-content">
+            <p class="hero-kicker" lang="gu"><%= slide.kicker %></p>
+            <<%= index ? 'h2' : 'h1' %> class="hero-title"><%= slide.title %></<%= index ? 'h2' : 'h1' %>>
+            <p class="hero-title-gu" lang="gu"><%= slide.titleGu %></p>
+            <p class="hero-text"><%= slide.text %></p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="<%= slide.primary.href %>"><%= slide.primary.label %> <%- icon('arrow') %></a>
+              <a class="btn btn-outline-light" href="<%= slide.secondary.href %>"><%= slide.secondary.label %></a>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+    <div class="hero-controls">
+      <button type="button" class="hero-arrow" data-slide="prev" aria-label="Previous slide"><%- icon('left') %></button>
+      <div class="hero-dots">
+        <% site.slides.forEach((_slide, index) => { %>
+          <button type="button" data-slide-to="<%= index %>" aria-label="Go to slide <%= index + 1 %>" <%- index === 0 ? 'aria-current="true"' : '' %>></button>
+        <% }); %>
+      </div>
+      <button type="button" class="hero-arrow" data-slide="next" aria-label="Next slide"><%- icon('right') %></button>
+    </div>
+  </section>
+
+  <section class="services" aria-label="Samaj services">
+    <div class="container services-grid">
+      <% site.services.forEach(service => { %>
+        <a class="service-tile" href="<%= service.href %>">
+          <span class="service-icon"><%- icon(service.icon) %></span>
+          <strong><%= service.title %></strong>
+          <span class="service-gu" lang="gu"><%= service.titleGu %></span>
+          <span class="service-text"><%= service.text %></span>
+        </a>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container about-grid">
+      <div class="about-photo">
+        <img src="/images/community.jpg" alt="People of all ages standing together, representative photograph" width="800" height="900" loading="lazy">
+        <div class="about-badge"><strong lang="gu">પરંપરા સાથે પ્રગતિ</strong><span>Tradition with progress</span></div>
+      </div>
+      <div class="about-copy">
+        <%- include('partials/section-head', { gu: 'આપણો પરિચય', heading: 'Welcome to Panchal Samaj', align: 'left' }) %>
+        <p class="lead">Panchal Samaj brings together families who share one heritage — the skill, hard work and devotion of the children of Lord Vishwakarma.</p>
+        <p>This website is a common place for the samaj: to know one another, to share news of our occasions, to help students move ahead and to stand beside families when they need support.</p>
+        <ul class="check-list">
+          <li>A directory that keeps families in every village and city connected</li>
+          <li>Matrimonial introductions within the samaj</li>
+          <li>Encouragement and recognition for our students</li>
+          <li>Festivals and gatherings that keep our sanskar alive</li>
+        </ul>
+        <a class="btn btn-maroon" href="/about">Read more about us <%- icon('arrow') %></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tint pattern">
+    <div class="container">
+      <%- include('partials/section-head', { gu: 'આપણા ચાર સ્તંભ', heading: 'What our samaj stands for', sub: 'Four values guide everything we do together.' }) %>
+      <div class="pillar-grid">
+        <% site.pillars.forEach(pillar => { %>
+          <article class="pillar-card">
+            <span class="pillar-icon"><%- icon(pillar.icon) %></span>
+            <h3><span lang="gu"><%= pillar.titleGu %></span> <small><%= pillar.title %></small></h3>
+            <p><%= pillar.text %></p>
+          </article>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container events-layout">
+      <div>
+        <%- include('partials/section-head', { gu: 'આગામી કાર્યક્રમો', heading: 'Events & programmes', align: 'left' }) %>
+        <div class="event-list">
+          <% site.events.slice(0, 3).forEach(event => { %>
+            <%- include('partials/event-card', { event }) %>
+          <% }); %>
+        </div>
+        <a class="btn btn-maroon" href="/events">All events <%- icon('arrow') %></a>
+      </div>
+      <aside class="notice-panel" aria-labelledby="notice-title">
+        <h2 id="notice-title"><%- icon('megaphone') %> Notice board <span lang="gu">સૂચના</span></h2>
+        <ul>
+          <% site.notices.slice(0, 4).forEach(notice => { %>
+            <li>
+              <span class="tag"><%= notice.category %></span>
+              <strong><%= notice.title %></strong>
+              <p><%= notice.text %></p>
+            </li>
+          <% }); %>
+        </ul>
+        <a class="link-arrow" href="/events#notices">View all notices <%- icon('arrow') %></a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section-tint">
+    <div class="container">
+      <%- include('partials/section-head', { gu: 'કારોબારી સમિતિ', heading: 'Our committee', sub: 'The office bearers who serve the samaj. Names will be published after official approval.' }) %>
+      <div class="committee-grid">
+        <% site.committee.slice(0, 4).forEach(person => { %>
+          <%- include('partials/person-card', { person }) %>
+        <% }); %>
+      </div>
+      <p class="center"><a class="btn btn-maroon" href="/committee">Full committee <%- icon('arrow') %></a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <%- include('partials/section-head', { gu: 'યાદગાર ક્ષણો', heading: 'Photo gallery', sub: site.gallery.some(item => item.photo) ? '' : 'Sample photographs are shown until official samaj albums are added.' }) %>
+      <div class="gallery-grid">
+        <% site.gallery.slice(0, 8).forEach(item => { %>
+          <%- include('partials/gallery-item', { item }) %>
+        <% }); %>
+      </div>
+      <p class="center"><a class="btn btn-maroon" href="/gallery">View gallery <%- icon('arrow') %></a></p>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="container cta-grid">
+      <article>
+        <span class="cta-icon"><%- icon('users') %></span>
+        <div>
+          <h2>Family Directory</h2>
+          <p lang="gu">સમાજના પરિવારો શોધો</p>
+          <a class="btn btn-light" href="/directory">Open directory</a>
+        </div>
+      </article>
+      <article>
+        <span class="cta-icon"><%- icon('heart') %></span>
+        <div>
+          <h2>Looking for a life partner?</h2>
+          <p lang="gu">સમાજમાં જ યોગ્ય જીવનસાથી શોધો</p>
+          <a class="btn btn-light" href="/matrimonial">Matrimonial profiles</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+</main>
+<%- include('partials/footer') %>

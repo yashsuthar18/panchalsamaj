@@ -1,0 +1,48 @@
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span class="topbar-greeting" lang="gu"><%= site.greeting %></span>
+    <div class="topbar-links">
+      <% if (site.contact.phone) { %><a href="tel:<%= site.contact.phone %>"><%- icon('phone') %><%= site.contact.phone %></a><% } %>
+      <% if (site.contact.email) { %><a href="mailto:<%= site.contact.email %>"><%- icon('mail') %><%= site.contact.email %></a><% } %>
+      <% if (!site.contact.phone && !site.contact.email) { %><span class="topbar-tagline" lang="gu"><%= site.tagline %></span><% } %>
+      <a class="topbar-login" href="/admin"><%- icon('user') %><%= locals.loggedIn ? 'Admin Panel' : 'Admin Login' %></a>
+    </div>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container header-main">
+    <a class="brand" href="/" aria-label="<%= site.name %> home">
+      <img src="/images/vishwakarma.png?v=4" width="64" height="64" alt="">
+      <span class="brand-text">
+        <span class="brand-gu" lang="gu"><%= site.nameGu %></span>
+        <span class="brand-place" lang="gu"><%= site.placeGu %></span>
+      </span>
+    </a>
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+      <% site.nav.forEach(item => { %>
+        <a href="<%= item.href %>" <%- item.href === current || (item.href !== '/' && current.startsWith(item.href + '/')) ? 'aria-current="page"' : '' %>><%= item.label %></a>
+      <% }); %>
+    </nav>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Menu">
+      <span class="menu-open"><%- icon('menu') %></span><span class="menu-close"><%- icon('close') %></span>
+    </button>
+  </div>
+</header>
+
+<% const news = locals.announcements || []; if (news.length) { %>
+<div class="ticker" aria-label="Announcements">
+  <div class="container ticker-inner">
+    <span class="ticker-label"><%- icon('megaphone') %>Announcements</span>
+    <div class="ticker-track">
+      <div class="ticker-move" style="--ticker-time: <%= Math.max(20, news.reduce((n, a) => n + a.text.length, 0) / 6) %>s">
+        <% [0, 1].forEach(copy => { %>
+          <ul <%- copy ? 'aria-hidden="true"' : '' %>>
+            <% news.forEach(a => { %><li><% if (a.link) { %><a href="<%= a.link %>" <%- copy ? 'tabindex="-1"' : '' %> <%- a.link.startsWith('http') ? 'target="_blank" rel="noopener"' : '' %>><%= a.text %></a><% } else { %><%= a.text %><% } %></li><% }); %>
+          </ul>
+        <% }); %>
+      </div>
+    </div>
+  </div>
+</div>
+<% } %>

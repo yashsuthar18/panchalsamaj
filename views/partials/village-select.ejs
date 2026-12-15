@@ -1,0 +1,8 @@
+<form class="village-jump" action="/directory/go" method="get">
+  <label class="visually-hidden" for="village-jump"><%= sideInfo.nameGu || sideInfo.name %>નું ગામ પસંદ કરો</label>
+  <select id="village-jump" name="village" data-auto-submit required>
+    <option value="" <%- locals.currentVillage ? '' : 'selected' %> disabled>ગામ પસંદ કરો…</option>
+    <% villageOptions.forEach(v => { %><option value="<%= v.id %>" <%- locals.currentVillage === v.id ? 'selected' : '' %>><%= villageName(v) %></option><% }); %>
+  </select>
+  <button class="btn btn-primary btn-sm" type="submit">જુઓ</button>
+</form>

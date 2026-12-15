@@ -1,0 +1,71 @@
+<%- include('_top') %>
+<div class="page-head">
+  <div><h1>Families</h1><p lang="gu">બધા પરિવાર અને તેના સભ્યો. ગામ પસંદ કરો અથવા ઉપર શોધો, પછી Edit દબાવીને સુધારો.</p></div>
+  <a class="btn btn-primary" href="/admin/family/new<%= villageId ? `?village=${villageId}` : '' %>"><%- icon('plus') %>Add family</a>
+</div>
+
+<form class="toolbar" method="get" action="/admin/families">
+  <label><span lang="gu">ગામ</span>
+    <select name="village" data-auto-submit lang="gu">
+      <option value="">બધાં ગામ</option>
+      <% [...new Set(villages.map(v => v.side))].forEach(sideId => { %>
+        <optgroup label="<%= side(sideId)?.nameGu || side(sideId)?.name %>">
+          <% villages.filter(v => v.side === sideId).forEach(v => { %><option value="<%= v.id %>" <%- v.id === villageId ? 'selected' : '' %>><%= villageName(v) %></option><% }); %>
+        </optgroup>
+      <% }); %>
+    </select>
+  </label>
+  <% if (q) { %><input type="hidden" name="q" value="<%= q %>"><% } %>
+  <noscript><button class="btn btn-maroon" type="submit">Show</button></noscript>
+  <p lang="gu"><b><%= total %></b> પરિવાર · <b><%= totalMembers %></b> સભ્યો<%= q ? ` · શોધ: “${q}”` : '' %></p>
+  <% if (q || villageId) { %><a class="act" href="/admin/families"><%- icon('close') %>Clear</a><% } %>
+</form>
+
+<% if (!rows.length) { %>
+  <p class="none" lang="gu">કોઈ પરિવાર મળ્યો નથી. <a href="/admin/family/new<%= villageId ? `?village=${villageId}` : '' %>">નવો પરિવાર ઉમેરો</a></p>
+<% } else { %>
+  <div class="table-box">
+    <table class="data all-data" lang="gu">
+      <thead><tr><th>ક્રમ</th><th>નામ</th><th>પિયર</th><th>સંબંધ</th><th>જન્મ તારીખ / ઉંમર</th><th>અભ્યાસ</th><th>વૈવાહિક દરજ્જો</th><th>સરનામું તથા ફોન</th><th>વ્યવસાય તથા ફોન</th></tr></thead>
+      <% rows.forEach(f => { const v = village(f.village); const head = headOf(f); %>
+        <tbody>
+          <tr class="family-row">
+            <td colspan="9">
+              <div>
+                <p><b>કુટુંબ નં. <%= f.no %></b> <strong><%= head.name %></strong> <span><%= v ? `${villageName(v)} · ${side(v.side)?.nameGu || ''}` : '—' %> · <%= f.members.length %> સભ્યો<%= f.city ? ` · ${f.city}` : '' %><%= f.phone ? ` · ${f.phone}` : '' %></span><% if (f.note) { %> <span>નોંધ: <%= f.note %></span><% } %></p>
+                <div class="acts" lang="en">
+                  <a class="act" href="/admin/family/<%= f.id %>" title="આ પરિવાર સુધારો"><%- icon('edit') %>Edit</a>
+                  <a class="act" href="/directory/family/<%= f.id %>" target="_blank" rel="noopener" title="વેબસાઇટ પર જુઓ"><%- icon('eye') %>View</a>
+                  <form method="post" action="/admin/family/<%= f.id %>/delete" data-confirm="કુટુંબ નં. <%= f.no %> (<%= head.name %>) અને તેના બધા સભ્યો કાઢી નાખવા છે?">
+                    <button class="act act-danger" type="submit" title="આ પરિવાર કાઢી નાખો"><%- icon('trash') %>Delete</button>
+                  </form>
+                </div>
+              </div>
+            </td>
+          </tr>
+          <% f.members.forEach((m, i) => { const years = ageOf(m); const address = m.address || (m === head ? f.address : ''); %>
+            <tr>
+              <td data-label="ક્રમ"><%= i + 1 %></td>
+              <th scope="row" data-label="નામ"><%= m.name %></th>
+              <td data-label="પિયર" class="<%= !m.piyar ? 'is-empty' : '' %>"><%= m.piyar || '—' %></td>
+              <td data-label="સંબંધ"><%= gu('relation', m.relation) || '—' %></td>
+              <td data-label="ઉંમર"><span><%= m.dob ? m.dob.split('-').reverse().join('-') : '' %><% if (years !== '') { %> <small><%= years %> વર્ષ</small><% } else if (!m.dob) { %>—<% } %></span></td>
+              <td data-label="અભ્યાસ" class="<%= !m.education ? 'is-empty' : '' %>"><%= m.education || '—' %></td>
+              <td data-label="વૈવાહિક" class="<%= !m.marital ? 'is-empty' : '' %>"><%= gu('marital', m.marital) || '—' %></td>
+              <td data-label="સરનામું" class="<%= !address && !m.mobile ? 'is-empty' : '' %>"><span><%= [address, m.mobile].filter(Boolean).join(' · ') || '—' %></span></td>
+              <td data-label="વ્યવસાય" class="<%= !m.occupation && !m.workPhone ? 'is-empty' : '' %>"><span><%= [m.occupation, m.workPhone].filter(Boolean).join(' · ') || '—' %></span></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      <% }); %>
+    </table>
+  </div>
+  <% if (pages > 1) { %>
+    <nav class="pages" aria-label="Pages">
+      <% if (page > 1) { %><a class="btn btn-ghost btn-sm" href="<%= pageLink(page - 1) %>">← Previous</a><% } %>
+      <span>Page <%= page %> of <%= pages %></span>
+      <% if (page < pages) { %><a class="btn btn-ghost btn-sm" href="<%= pageLink(page + 1) %>">Next →</a><% } %>
+    </nav>
+  <% } %>
+<% } %>
+<%- include('_bottom') %>

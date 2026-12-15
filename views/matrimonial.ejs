@@ -1,0 +1,52 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="main">
+  <%- include('partials/page-hero', { heading: 'Matrimonial', gu: 'લગ્ન પરિચય' }) %>
+
+  <section class="section">
+    <div class="container" data-filter-group>
+
+      <div class="filter-tabs" role="group" aria-label="Filter profiles">
+        <button type="button" class="is-active" data-filter="all" aria-pressed="true">All profiles</button>
+        <button type="button" data-filter="groom" aria-pressed="false">Grooms <span lang="gu">યુવક</span></button>
+        <button type="button" data-filter="bride" aria-pressed="false">Brides <span lang="gu">યુવતી</span></button>
+      </div>
+
+      <div class="member-grid">
+        <% site.matrimonial.forEach(profile => { %>
+          <article class="member-card profile-card profile-<%= profile.gender %>" data-item data-category="<%= profile.gender %>">
+            <span class="person-avatar"><%- icon('user') %></span>
+            <div>
+              <h3><%= profile.gender === 'groom' ? 'Groom' : 'Bride' %> · <%= profile.age %> yrs</h3>
+              <p class="profile-id">Profile ID: <%= profile.code %></p>
+              <ul>
+                <% if (profile.education) { %><li><%- icon('book') %><span><%= profile.education %></span></li><% } %>
+                <% if (profile.work) { %><li><%- icon('briefcase') %><span><%= profile.work %></span></li><% } %>
+                <% if (profile.city || profile.native) { %><li><%- icon('pin') %><span><%= [profile.city, profile.native && `(native: ${profile.native})`].filter(Boolean).join(' ') %></span></li><% } %>
+              </ul>
+              <button type="button" class="link-arrow" data-info="Profile <%= profile.code %>" data-description="Full biodata and contact details are available through the samaj office.">View biodata <%- icon('arrow') %></button>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+      <p class="empty-state" data-empty hidden>No profiles in this category yet.</p>
+    </div>
+  </section>
+
+  <section class="section section-tint" id="biodata">
+    <div class="container form-layout">
+      <div>
+        <%- include('partials/section-head', { gu: 'બાયોડેટા નોંધણી', heading: 'Submit a biodata', align: 'left' }) %>
+        <p>Biodata is accepted from samaj families only and is published after verification by the samaj office.</p>
+        <ul class="check-list">
+          <li>Recent photograph and full biodata</li>
+          <li>Education, occupation and family details</li>
+          <li>Native place and current city</li>
+          <li>Consent of the candidate and parents</li>
+        </ul>
+      </div>
+      <%- include('partials/enquiry-form', { formId: 'biodata-form', formTitle: 'Biodata enquiry', subject: 'Matrimonial biodata' }) %>
+    </div>
+  </section>
+</main>
+<%- include('partials/footer') %>

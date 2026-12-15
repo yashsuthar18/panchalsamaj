@@ -1,0 +1,67 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="main" lang="gu">
+  <section class="page-hero page-hero-sm">
+    <div class="container">
+      <p class="kicker">કુટુંબ નં. <%= fam.no %></p>
+      <h1><%= head.name %></h1>
+      <span class="ornament" aria-hidden="true"></span>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/directory" lang="en">Family Directory</a><span aria-hidden="true">/</span>
+        <% if (sideInfo) { %><a href="/directory/<%= sideInfo.id %>"><%= sideInfo.nameGu || sideInfo.name %></a><span aria-hidden="true">/</span><% } %>
+        <% if (vil) { %><a href="/directory/<%= vil.side %>/<%= vil.id %>"><%= villageName(vil) %></a><% } %>
+      </nav>
+    </div>
+  </section>
+
+  <section class="section dir-page">
+    <div class="container">
+      <div class="dir-topbar">
+        <% if (vil) { %><a class="btn-back" href="/directory/<%= vil.side %>/<%= vil.id %>"><%- icon('left') %> <%= villageName(vil) %> ગામના પરિવારો પર પાછા જાઓ</a><% } %>
+        <% if (locals.loggedIn) { %><a class="btn btn-ghost btn-sm" href="/admin/family/<%= fam.id %>">આ પરિવાર સુધારો</a><% } %>
+      </div>
+      <dl class="family-facts">
+        <div><dt>ગામ</dt><dd><%= vil ? villageName(vil) : '—' %></dd></div>
+        <div><dt>વિભાગ</dt><dd><%= sideInfo ? (sideInfo.nameGu || sideInfo.name) : '—' %></dd></div>
+        <div><dt>સભ્યો</dt><dd><%= fam.members.length %></dd></div>
+        <% if (fam.city) { %><div><dt>હાલનું રહેઠાણ</dt><dd><%= fam.city %></dd></div><% } %>
+        <% if (showPrivate && fam.phone) { %><div><dt>ફોન</dt><dd><a href="tel:<%= fam.phone %>"><%= fam.phone %></a></dd></div><% } %>
+      </dl>
+
+      <h2 class="table-title"><%- icon('users') %> પરિવારના સભ્યો <small>(<%= fam.members.length %>)</small></h2>
+      <div class="table-wrap">
+        <table class="family-table">
+          <thead>
+            <tr>
+              <th scope="col">ક્રમ</th><th scope="col">નામ</th><th scope="col">પિયર</th><th scope="col">સંબંધ</th>
+              <th scope="col"><%= showPrivate ? 'જન્મ તારીખ / ઉંમર' : 'ઉંમર' %></th><th scope="col">અભ્યાસ</th><th scope="col">વૈવાહિક દરજ્જો</th>
+              <th scope="col">હાલનું સરનામું<%= showPrivate ? ' તથા ફોન' : '' %></th><th scope="col">વ્યવસાય<%= showPrivate ? ' તથા ફોન' : '' %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% fam.members.forEach((m, i) => {
+              const years = ageOf(m);
+              const address = m.address || (m === head ? fam.address : '');
+              const phone = number => (showPrivate && number ? number : '');
+            %>
+              <tr id="m-<%= m.id %>" class="<%= m === head ? 'is-head' : '' %> <%= highlight === m.id ? 'is-highlight' : '' %>">
+                <td data-label="ક્રમ"><%= i + 1 %></td>
+                <th scope="row" data-label="નામ"><%= m.name %></th>
+                <td data-label="પિયર"><%= m.piyar || '—' %></td>
+                <td data-label="સંબંધ"><%= gu('relation', m.relation) || '—' %></td>
+                <td data-label="ઉંમર"><span><% if (showPrivate && m.dob) { %><%= m.dob.split('-').reverse().join('-') %><small><%= years %> વર્ષ</small><% } else { %><%= years === '' ? '—' : `${years} વર્ષ` %><% } %></span></td>
+                <td data-label="અભ્યાસ"><%= m.education || '—' %></td>
+                <td data-label="વૈવાહિક દરજ્જો"><%= gu('marital', m.marital) || '—' %></td>
+                <td data-label="સરનામું"><span><%= address || (phone(m.mobile) ? '' : '—') %><% if (phone(m.mobile)) { %><a href="tel:<%= m.mobile %>"><%= m.mobile %></a><% } %></span></td>
+                <td data-label="વ્યવસાય"><span><%= m.occupation || (phone(m.workPhone) ? '' : '—') %><% if (phone(m.workPhone)) { %><a href="tel:<%= m.workPhone %>"><%= m.workPhone %></a><% } %></span></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <% if (fam.note) { %><p class="family-note"><strong>નોંધ:</strong> <%= fam.note %></p><% } %>
+      <p class="privacy-note">આ માહિતી સમાજ કાર્યાલયને આપેલી વિગતો મુજબ છે. કોઈ સુધારો હોય તો <a href="/contact#enquiry">સમાજ કાર્યાલયનો સંપર્ક કરો</a>.</p>
+    </div>
+  </section>
+</main>
+<%- include('partials/footer') %>

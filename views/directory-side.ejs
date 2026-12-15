@@ -1,0 +1,102 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="main" lang="gu">
+  <section class="page-hero">
+    <div class="container">
+      <p class="kicker" lang="en">Panchal Samaj</p>
+      <h1 lang="en">Family Directory</h1>
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">હોમ</a><span aria-hidden="true">/</span><span aria-current="page" lang="en">Family Directory</span></nav>
+    </div>
+  </section>
+
+  <section class="section dir-page">
+    <div class="container">
+      <div class="dir-toolbar">
+        <div class="side-switch" role="group" aria-label="વિભાગ પસંદ કરો">
+          <% sides.forEach(s => { %>
+            <a href="/directory/<%= s.id %>" <%- s.id === sideInfo.id ? 'aria-current="page"' : '' %>>
+              <strong><%= s.nameGu || s.name %></strong>
+              <small><%= s.stats.villages %> ગામ · <%= s.stats.families %> પરિવાર</small>
+            </a>
+          <% }); %>
+        </div>
+        <%- include('partials/directory-search') %>
+      </div>
+
+      <% if (q) { %>
+      <div class="dir-card">
+        <div class="dir-card-head">
+          <div>
+            <h2>શોધ પરિણામ</h2>
+            <% if (q.length < 2) { %>
+              <p class="village-totals">ઓછામાં ઓછા 2 અક્ષર લખો.</p>
+            <% } else { %>
+              <p class="village-totals">“<%= q %>” માટે <b><%= results.length %><%= limited ? '+' : '' %></b> વ્યક્તિ મળી<%= limited ? ' — પહેલા 200 બતાવ્યા છે, વધુ ચોક્કસ નામ લખો' : '' %></p>
+            <% } %>
+          </div>
+          <a class="btn btn-ghost btn-sm" href="/directory/<%= sideInfo.id %>">✕ શોધ બંધ કરો</a>
+        </div>
+        <% if (q.length >= 2 && !results.length) { %>
+          <p class="village-empty">“<%= q %>” માટે કોઈ મળ્યું નથી. નામનો નાનો ભાગ લખીને ફરી શોધો.</p>
+        <% } else if (results.length) { %>
+        <div class="table-wrap">
+          <table class="dir-table search-table">
+            <thead>
+              <tr><th scope="col" class="num">ક્રમ</th><th scope="col">નામ</th><th scope="col">સંબંધ</th><th scope="col" class="city-col">કુટુંબના મુખ્ય</th><th scope="col">ગામ</th><th scope="col" class="city-col">વિભાગ</th><th scope="col" class="num">કુટુંબ નં.</th><th scope="col" class="go-col"><span class="visually-hidden">વિગત</span></th></tr>
+            </thead>
+            <tbody>
+              <% results.forEach((r, i) => { const link = `/directory/family/${r.family.id}?m=${r.member.id}#m-${r.member.id}`; %>
+                <tr data-href="<%= link %>">
+                  <td class="num"><%= i + 1 %></td>
+                  <th scope="row"><a href="<%= link %>"><%= r.member.name %></a></th>
+                  <td><%= gu('relation', r.member.relation) || '—' %></td>
+                  <td class="city-col"><%= r.member.relation === 'Head' ? '—' : r.head.name %></td>
+                  <td><%= r.village ? villageName(r.village) : '—' %></td>
+                  <td class="city-col"><%= r.village ? (side(r.village.side)?.nameGu || '').replace(' વિભાગ', '') : '—' %></td>
+                  <td class="num"><%= r.family.no %></td>
+                  <td class="go-col"><span class="row-go">વિગત જુઓ <%- icon('right') %></span></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+        <% } %>
+      </div>
+      <% } else { %>
+      <div class="dir-card">
+        <div class="dir-card-head">
+          <div>
+            <h2><%= sideInfo.nameGu || sideInfo.name %>નાં ગામો</h2>
+            <p class="village-totals"><%= villages.length %> ગામ · <%= totals.families %> પરિવાર · <%= totals.members %> સભ્યો</p>
+          </div>
+          <%- include('partials/village-select') %>
+        </div>
+        <% if (!villages.length) { %>
+          <p class="village-empty">આ વિભાગમાં હજુ કોઈ ગામ ઉમેરાયું નથી.</p>
+        <% } else { %>
+        <div class="table-wrap">
+          <table class="dir-table village-table">
+            <thead>
+              <tr><th scope="col" class="num">ક્રમ</th><th scope="col">ગામ</th><th scope="col" class="num range-col">કુટુંબ નંબર</th><th scope="col" class="num">પરિવાર</th><th scope="col" class="num">સભ્યો</th><th scope="col" class="go-col"><span class="visually-hidden">જુઓ</span></th></tr>
+            </thead>
+            <tbody>
+              <% villages.forEach((v, i) => { const link = `/directory/${sideInfo.id}/${v.id}`; %>
+                <tr data-href="<%= link %>">
+                  <td class="num"><%= i + 1 %></td>
+                  <th scope="row"><a href="<%= link %>"><%= villageName(v) %></a></th>
+                  <td class="num range-col"><%= v.from ? (v.to > v.from ? `${v.from} થી ${v.to}` : v.from) : '—' %></td>
+                  <td class="num"><b><%= v.families %></b></td>
+                  <td class="num"><%= v.members %></td>
+                  <td class="go-col"><span class="row-go">પરિવારો જુઓ <%- icon('right') %></span></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+        <% } %>
+      </div>
+      <% } %>
+    </div>
+  </section>
+</main>
+<%- include('partials/footer') %>
