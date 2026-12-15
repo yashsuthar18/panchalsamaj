@@ -39,10 +39,6 @@ app.use((_req, res, next) => {
 app.use('/images', express.static(path.join(root, 'public', 'images'), { maxAge: '7d' }));
 app.use(express.static(path.join(root, 'public')));
 
-if (!storageReady) {
-  app.use((_req, res) => res.status(503).set('Cache-Control', 'no-store').type('text').send('Almost ready: the data storage is not connected yet.\nVercel → this project → Storage → Upstash for Redis → Connect. Then Deployments → Redeploy.'));
-}
-
 // Photos added in Admin → Gallery. A changed photo gets a new name, so it can be kept by the browser.
 app.get('/photos/:name', async (req, res) => {
   const photo = await readPhoto(req.params.name);
@@ -54,6 +50,7 @@ app.get('/photos/:name', async (req, res) => {
 app.locals.site = site;
 app.locals.icon = icon;
 app.locals.SUBJECTS = SUBJECTS;
+app.locals.storageReady = storageReady;
 // WhatsApp chat link (Admin → Contact & settings); 10-digit Indian numbers get +91 added.
 const whatsappLink = () => {
   let number = String(site.whatsapp?.number || '').replace(/\D/g, '');

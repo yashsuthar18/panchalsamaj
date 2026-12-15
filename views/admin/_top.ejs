@@ -28,5 +28,6 @@ const here = current.startsWith('/admin/family/') && current !== '/admin/family/
     <form method="post" action="/admin/logout"><button class="bar-link" type="submit"><%- icon('logout') %><span>Logout</span></button></form>
   </header>
   <main id="main" class="admin-main">
+    <% if (!storageReady) { %><p class="alert alert-error" role="alert" lang="gu">અત્યારે અહીં કંઈ સેવ નહીં થાય, કારણ કે ડેટા સાચવવાની જગ્યા જોડાયેલી નથી. Vercel → Storage → Upstash → Redis → Connect કરો, પછી Redeploy કરો.</p><% } %>
     <% if (locals.flash) { %><p class="alert alert-ok" role="status"><%- icon('check') %><span><%= flash %></span></p><% } %>
     <% if (locals.error) { %><p class="alert alert-error" role="alert"><%= error %></p><% } %>

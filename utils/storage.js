@@ -4,6 +4,8 @@
 // • cloud — Vercel: its servers do not keep files, so the same data is kept in Upstash Redis
 //   (Vercel → Storage → Upstash). It is used when KV_REST_API_URL and KV_REST_API_TOKEN are set.
 //
+// On Vercel without Upstash the website opens with the starting data, but nothing can be saved.
+//
 // `rev` names the saved version. `save` refuses (returns null) when someone else saved in between.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -130,6 +132,19 @@ function cloudStorage(url, token) {
   };
 }
 
+// ---------- Vercel before Upstash is connected: the website can be read, saving is refused ----------
+function readOnlyStorage() {
+  const refuse = async () => { throw new Error('Not saved: Upstash is not connected to this Vercel project.'); };
+  return {
+    ...fileStorage(), // only its in-memory counters are used
+    load: async rev => (rev === undefined ? { text: fs.readFileSync(startFile, 'utf8'), rev: 'start' } : null),
+    save: refuse,
+    savePhoto: refuse,
+    readPhoto: async () => null,
+    removePhoto: async () => {}
+  };
+}
+
 // Vercel may put a prefix in front of the names (e.g. STORAGE_KV_REST_API_URL).
 function cloudSettings() {
   for (const [name, url] of Object.entries(process.env)) {
@@ -141,9 +156,9 @@ function cloudSettings() {
 }
 
 const cloud = cloudSettings();
-// False only on Vercel before a storage is connected: nothing could be saved there.
+// False only on Vercel before Upstash is connected; the admin panel then shows a warning.
 export const storageReady = Boolean(cloud) || !process.env.VERCEL;
-export const storage = cloud ? cloudStorage(...cloud) : fileStorage();
+export const storage = cloud ? cloudStorage(...cloud) : storageReady ? fileStorage() : readOnlyStorage();
 
 // Counts an action (wrong login, enquiry) for `seconds` from the first one.
 export const hit = (key, seconds) => storage.hit(key, seconds);

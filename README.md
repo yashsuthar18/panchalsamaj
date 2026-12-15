@@ -79,7 +79,7 @@ Use the admin panel. `data/site.js` only holds fixed page text (samaj name, menu
    | `SESSION_SECRET` | 40 or more random characters |
 
    Do not add `PORT`, `HOST`, `OPEN_BROWSER` or `DATA_DIR`. Add `SHOW_MOBILE_PUBLIC=true` only if phone numbers and full birth dates should be visible to everyone.
-4. Press **Deploy**. The website now says that the storage is not connected; that is expected.
+4. Press **Deploy**. The website opens, but nothing can be saved yet and the directory has no families.
 5. In the project: **Storage → Create Database → Upstash → Redis**, region **Mumbai** (`ap-south-1`), Free plan, and connect it to this project, **Production only**. It adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` by itself.
 6. **Deployments → ⋯ → Redeploy**.
 7. Move the data: on your computer open `/admin` → **Download backup**. On the live website open `/admin` → **Restore backup** and choose that file. Gallery photos are added again in Admin → Gallery.
