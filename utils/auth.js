@@ -1,7 +1,8 @@
 // Admin login without a database.
-// The mobile number and password come from .env (ADMIN_MOBILE, ADMIN_PASSWORD).
+// The mobile number and password come from .env, or from the host's settings (ADMIN_MOBILE, ADMIN_PASSWORD).
 // After login the browser gets a signed, HttpOnly cookie that expires after 8 hours.
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { clearHits, hit } from './storage.js';
 
 const COOKIE = 'ps_admin';
 const SESSION_HOURS = 8;
@@ -18,7 +19,8 @@ const sameText = (a, b) => {
   return timingSafeEqual(x, y);
 };
 
-export const adminConfigured = () => Boolean(process.env.ADMIN_MOBILE && process.env.ADMIN_PASSWORD);
+// On Vercel several servers run at once, so they must share the same SESSION_SECRET.
+export const adminConfigured = () => Boolean(process.env.ADMIN_MOBILE && process.env.ADMIN_PASSWORD && (process.env.SESSION_SECRET || !process.env.VERCEL));
 
 function readCookie(req, name) {
   for (const part of (req.headers.cookie || '').split(';')) {
@@ -34,25 +36,16 @@ export function isAdmin(req) {
   return sameText(signature, sign(`admin.${expires}`));
 }
 
-// ---- Brute-force protection: lock an IP after repeated wrong passwords ----
-const failures = new Map();
-export function lockedMinutes(ip) {
-  const entry = failures.get(ip);
-  if (!entry || entry.count < MAX_FAILURES) return 0;
-  const left = entry.until - Date.now();
-  if (left <= 0) { failures.delete(ip); return 0; }
-  return Math.ceil(left / 60000);
-}
-
-export function checkLogin(ip, mobile, password) {
-  if (!adminConfigured()) return false;
-  const ok = sameText(String(mobile || '').replace(/\D/g, ''), String(process.env.ADMIN_MOBILE).replace(/\D/g, '')) && sameText(password || '', process.env.ADMIN_PASSWORD);
-  if (ok) { failures.delete(ip); return true; }
-  const entry = failures.get(ip) || { count: 0, until: 0 };
-  entry.count++;
-  if (entry.count >= MAX_FAILURES) entry.until = Date.now() + LOCK_MINUTES * 60000;
-  failures.set(ip, entry);
-  return false;
+// Checks the login. After 5 tries within 15 minutes a connection has to wait; a correct login clears the count.
+// Returns { ok } or { ok: false, wait: minutes }.
+export async function checkLogin(ip, mobile, password) {
+  if (!adminConfigured()) return { ok: false };
+  const { count, left } = await hit(`login:${ip}`, LOCK_MINUTES * 60);
+  if (count > MAX_FAILURES) return { ok: false, wait: Math.max(1, Math.ceil(left / 60)) };
+  const rightMobile = sameText(String(mobile || '').replace(/\D/g, ''), String(process.env.ADMIN_MOBILE).replace(/\D/g, ''));
+  const ok = sameText(password || '', process.env.ADMIN_PASSWORD) && rightMobile;
+  if (ok) await clearHits(`login:${ip}`);
+  return { ok };
 }
 
 export function startSession(req, res) {

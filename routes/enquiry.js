@@ -2,22 +2,18 @@
 import express, { Router } from 'express';
 import * as store from '../utils/store.js';
 import { sameOrigin } from '../utils/auth.js';
+import { hit } from '../utils/storage.js';
 
 export const enquiry = Router();
 
 // At most 5 enquiries per hour from one connection, and 200 per day in total, so the form cannot be flooded.
-const HOUR = 3600000;
-let recent = [];
-const tooMany = ip => {
-  const now = Date.now();
-  recent = recent.filter(e => now - e.at < 24 * HOUR);
-  return recent.length >= 200 || recent.filter(e => e.ip === ip && now - e.at < HOUR).length >= 5;
-};
+const tooMany = async ip => (await hit(`enquiry:${ip}`, 3600)).count > 5
+  || (await hit(`enquiry:${new Date().toISOString().slice(0, 10)}`, 86400)).count > 200;
 
 // Form id → page it is on (used when JavaScript is off).
 const PAGES = { enquiry: '/contact', 'biodata-form': '/matrimonial' };
 
-enquiry.post('/', express.urlencoded({ extended: false, limit: '20kb' }), sameOrigin, (req, res) => {
+enquiry.post('/', express.urlencoded({ extended: false, limit: '20kb' }), sameOrigin, async (req, res) => {
   const body = req.body || {};
   const formId = Object.hasOwn(PAGES, body.form) ? body.form : 'enquiry';
   const reply = (status, message) => {
@@ -27,12 +23,12 @@ enquiry.post('/', express.urlencoded({ extended: false, limit: '20kb' }), sameOr
   const thanks = 'Thank you! Your message has reached the samaj office. (આભાર! આપનો સંદેશ સમાજ કાર્યાલયને મળી ગયો છે.)';
   // "website" is a hidden field that only spam robots fill in.
   if (body.website) return reply(200, thanks);
-  if (tooMany(req.ip)) return reply(429, 'Too many messages. Please try again after some time. (થોડી વાર પછી ફરી પ્રયત્ન કરો.)');
   try {
-    store.addEnquiry(body);
+    const entry = store.readEnquiry(body);
+    if (await tooMany(req.ip)) return reply(429, 'Too many messages. Please try again after some time. (થોડી વાર પછી ફરી પ્રયત્ન કરો.)');
+    await store.addEnquiry(entry);
   } catch (error) {
     return reply(400, error.message);
   }
-  recent.push({ ip: req.ip, at: Date.now() });
   reply(200, thanks);
 });

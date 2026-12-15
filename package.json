@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "panchal-samaj",
   "version": "1.0.0",
   "private": true,
@@ -6,12 +6,12 @@
   "type": "module",
   "main": "server.js",
   "engines": {
-    "node": ">=24.0.0"
+    "node": "24.x"
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
     "dev": "node --env-file-if-exists=.env --watch server.js",
-    "check": "node --check server.js && node --check utils/store.js && node --check utils/sections.js && node --check utils/auth.js && node --check routes/directory.js && node --check routes/admin.js && node --check routes/enquiry.js && node --check utils/icons.js && node --check data/site.js && node --check public/js/main.js && node --check public/js/admin.js"
+    "check": "node --check server.js && node --check utils/store.js && node --check utils/storage.js && node --check utils/sections.js && node --check utils/auth.js && node --check routes/directory.js && node --check routes/admin.js && node --check routes/enquiry.js && node --check utils/icons.js && node --check data/site.js && node --check public/js/main.js && node --check public/js/admin.js"
   },
   "dependencies": {
     "ejs": "^7.0.2",

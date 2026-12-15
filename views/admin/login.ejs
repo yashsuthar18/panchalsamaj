@@ -4,7 +4,7 @@
     <a class="brand" href="/"><img src="/images/vishwakarma.png?v=4" width="56" height="56" alt=""><span class="brand-text"><span class="brand-gu" lang="gu"><%= site.nameGu %></span><span class="brand-en">Admin Panel</span></span></a>
     <h1>Admin login</h1>
     <% if (!configured) { %>
-      <p class="alert alert-error">Admin login is not set up. Add <code>ADMIN_MOBILE</code> and <code>ADMIN_PASSWORD</code> to the <code>.env</code> file and restart the server.</p>
+      <p class="alert alert-error">Admin login is not set up. Add <code>ADMIN_MOBILE</code>, <code>ADMIN_PASSWORD</code> and <code>SESSION_SECRET</code> to the <code>.env</code> file and restart. On Vercel: Settings → Environment Variables, then redeploy.</p>
     <% } %>
     <% if (locals.error) { %><p class="alert alert-error" role="alert"><%= error %></p><% } %>
     <input type="hidden" name="next" value="<%= next %>">

@@ -6,7 +6,8 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { site } from './data/site.js';
 import { icon } from './utils/icons.js';
-import { loadStore, activeAnnouncements, photoDir, suvichar, SUBJECTS } from './utils/store.js';
+import { refresh, activeAnnouncements, readPhoto, suvichar, SUBJECTS } from './utils/store.js';
+import { storageReady } from './utils/storage.js';
 import { isAdmin } from './utils/auth.js';
 import { directory } from './routes/directory.js';
 import { admin } from './routes/admin.js';
@@ -14,11 +15,12 @@ import { enquiry } from './routes/enquiry.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 export const app = express();
+export default app; // Vercel starts the website from this
 
 app.disable('x-powered-by');
-// Trust only a proxy on this machine or the host's private network for the visitor's address and https.
-app.set('trust proxy', ['loopback', 'linklocal', 'uniquelocal']);
-loadStore();
+// The visitor's address and https come from the host's proxy. Vercel always writes these headers itself;
+// elsewhere trust only a proxy on this machine or the host's private network.
+app.set('trust proxy', process.env.VERCEL ? true : ['loopback', 'linklocal', 'uniquelocal']);
 app.set('view engine', 'ejs');
 app.set('views', path.join(root, 'views'));
 
@@ -35,8 +37,18 @@ app.use((_req, res, next) => {
 
 // Photos are kept by the browser for a week; CSS and JS are checked on every visit, so changes show at once.
 app.use('/images', express.static(path.join(root, 'public', 'images'), { maxAge: '7d' }));
-app.use('/photos', express.static(photoDir, { maxAge: '7d' }), (_req, res) => res.sendStatus(404));
 app.use(express.static(path.join(root, 'public')));
+
+if (!storageReady) {
+  app.use((_req, res) => res.status(503).set('Cache-Control', 'no-store').type('text').send('Almost ready: the data storage is not connected yet.\nVercel → this project → Storage → Upstash for Redis → Connect. Then Deployments → Redeploy.'));
+}
+
+// Photos added in Admin → Gallery. A changed photo gets a new name, so it can be kept by the browser.
+app.get('/photos/:name', async (req, res) => {
+  const photo = await readPhoto(req.params.name);
+  if (!photo) return res.sendStatus(404);
+  res.set('Cache-Control', 'public, max-age=604800, s-maxage=86400').type('jpg').send(photo);
+});
 
 // Available in every view.
 app.locals.site = site;
@@ -51,14 +63,16 @@ const whatsappLink = () => {
 };
 
 // Defaults for every page.
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
+  res.locals.loggedIn = isAdmin(req);
+  // The admin always sees the newest data; visitors see a change within 10 seconds.
+  await refresh(res.locals.loggedIn || req.path.startsWith('/admin') ? 0 : 10000);
   res.locals.current = req.path;
   res.locals.description = '';
   res.locals.origin = `${req.protocol}://${req.get('host')}`;
   res.locals.sent = req.query.sent === '1';
   res.locals.failed = req.query.failed === '1';
   res.locals.year = new Date().getFullYear();
-  res.locals.loggedIn = isAdmin(req);
   res.locals.announcements = activeAnnouncements();
   res.locals.suvichar = suvichar();
   res.locals.whatsappLink = whatsappLink();

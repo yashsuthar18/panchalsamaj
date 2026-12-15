@@ -4,7 +4,7 @@ const groups = [
   ['', [['/admin', 'grid', 'Dashboard'], ['/admin/enquiries', 'mail', 'Enquiries']]],
   ['Directory', [['/admin/families', 'users', 'Families'], ['/admin/family/new', 'plus', 'Add family'], ['/admin/villages', 'pin', 'Villages']]],
   ['Website', Object.entries(SECTIONS).map(([name, s]) => [`/admin/${name}`, s.icon, s.title])],
-  ['Settings', [['/admin/settings', 'phone', 'Contact & settings'], ['/admin/backup', 'download', 'Download backup']]]
+  ['Settings', [['/admin/settings', 'phone', 'Contact & settings'], ['/admin/backup', 'download', 'Download backup'], ['/admin/restore', 'upload', 'Restore backup']]]
 ];
 const here = current.startsWith('/admin/family/') && current !== '/admin/family/new' ? '/admin/families' : current.replace(/\/$/, '');
 %>

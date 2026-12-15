@@ -8,3 +8,5 @@ data/families.json
 data/families.json.tmp
 data/backups/
 data/photos/
+.vercel
+.env*

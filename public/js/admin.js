@@ -83,3 +83,34 @@ photoInput?.addEventListener('change', async () => {
     submit.disabled = false;
   }
 });
+
+// ---------- Restore backup: read the file, show what is in it, send it compressed ----------
+const backupInput = document.querySelector('[data-backup-input]');
+backupInput?.addEventListener('change', async () => {
+  const form = backupInput.form;
+  const target = form.querySelector('input[name="backup"]');
+  const info = form.querySelector('[data-backup-info]');
+  const submit = form.querySelector('button[type="submit"]');
+  const file = backupInput.files[0];
+  submit.disabled = true;
+  target.value = '';
+  info.textContent = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+    const members = data.families.reduce((sum, family) => sum + family.members.length, 0);
+    const packed = await new Response(file.stream().pipeThrough(new CompressionStream('gzip'))).blob();
+    const url = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(packed);
+    });
+    target.value = url.slice(url.indexOf(',') + 1);
+    info.textContent = `આ ફાઇલમાં ${data.families.length} પરિવાર અને ${members} સભ્યો છે.`;
+    submit.disabled = false;
+  } catch {
+    backupInput.value = '';
+    info.textContent = 'આ ફાઇલ વાંચી શકાઈ નથી. "Download backup" થી મળેલી .json ફાઇલ પસંદ કરો.';
+  }
+});

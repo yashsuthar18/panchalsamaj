@@ -1,0 +1,19 @@
+<%- include('_top') %>
+<div class="page-head">
+  <div><h1>Restore backup</h1><p lang="gu">"Download backup" થી મળેલી ફાઇલ વેબસાઇટ પર પાછી મૂકો. કમ્પ્યુટરનો ડેટા લાઇવ વેબસાઇટ પર લઈ જવા માટે પણ આ જ વાપરો.</p></div>
+  <a class="btn btn-ghost" href="/admin/backup"><%- icon('download') %>Download backup</a>
+</div>
+<form method="post" action="/admin/restore" lang="gu" data-restore-form data-confirm="અત્યારનો બધો ડેટા આ ફાઇલના ડેટાથી બદલાઈ જશે. આગળ વધવું છે?">
+  <section class="panel">
+    <h2>બેકઅપ ફાઇલ પસંદ કરો</h2>
+    <p>અત્યારે આ વેબસાઇટ પર <b><%= stats.families %> પરિવાર</b> અને <b><%= stats.members %> સભ્યો</b> છે. ફાઇલ મૂકતાં પરિવાર, ગામ, જાહેરાત, સંદેશ અને સેટિંગ, <b>બધું બદલાઈ જશે</b>. પહેલાં ઉપરના બટનથી અત્યારનો બેકઅપ લઈ લો.</p>
+    <div class="fields">
+      <label class="wide">ફાઇલ (.json)<input type="file" accept=".json,application/json" data-backup-input required></label>
+    </div>
+    <p data-backup-info role="status"></p>
+    <p><small>ગેલેરીના ફોટા આ ફાઇલમાં નથી હોતા. નવી વેબસાઇટ પર Gallery માંથી ફરી ઉમેરો.</small></p>
+    <input type="hidden" name="backup">
+  </section>
+  <div class="save-bar" lang="en"><button class="btn btn-primary" type="submit" disabled><%- icon('upload') %>Restore</button></div>
+</form>
+<%- include('_bottom') %>

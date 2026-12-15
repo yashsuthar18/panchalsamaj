@@ -2,7 +2,7 @@
 import express, { Router } from 'express';
 import * as store from '../utils/store.js';
 import { SECTIONS } from '../utils/sections.js';
-import { adminConfigured, checkLogin, endSession, isAdmin, lockedMinutes, requireAdmin, sameOrigin, startSession } from '../utils/auth.js';
+import { adminConfigured, checkLogin, endSession, isAdmin, requireAdmin, sameOrigin, startSession } from '../utils/auth.js';
 
 export const admin = Router();
 admin.use(express.urlencoded({ extended: false, limit: '5mb', parameterLimit: 5000 }));
@@ -29,12 +29,12 @@ admin.get('/login', (req, res) => {
   res.render('admin/login', { title: 'Admin login | Panchal Samaj', next: safeNext(req.query.next), configured: adminConfigured() });
 });
 
-admin.post('/login', (req, res) => {
+admin.post('/login', async (req, res) => {
   const ip = req.ip || 'unknown';
   const render = error => res.status(401).render('admin/login', { title: 'Admin login | Panchal Samaj', next: safeNext(req.body.next), configured: adminConfigured(), error, mobile: req.body.mobile || '' });
-  const locked = lockedMinutes(ip);
-  if (locked) return render(`Too many wrong attempts. Try again after ${locked} minute(s).`);
-  if (!checkLogin(ip, req.body.mobile, req.body.password)) return render('Wrong mobile number or password.');
+  const { ok, wait } = await checkLogin(ip, req.body.mobile, req.body.password);
+  if (wait) return render(`Too many wrong attempts. Try again after ${wait} minute(s).`);
+  if (!ok) return render('Wrong mobile number or password.');
   startSession(req, res);
   res.redirect(safeNext(req.body.next));
 });
@@ -147,10 +147,10 @@ const familyInput = body => {
 
 admin.get('/family/new', (req, res) => familyForm(res, { villageId: String(req.query.village || '') }));
 
-admin.post('/family/new', (req, res) => {
+admin.post('/family/new', async (req, res) => {
   const input = familyInput(req.body);
   try {
-    const fam = store.saveFamily(input);
+    const fam = await store.saveFamily(input);
     const next = req.body.then === 'next' ? '/admin/family/new' : '/admin/families';
     back(res, `${next}?village=${fam.village}`, `કુટુંબ નં. ${fam.no} ઉમેરાયું.`);
   } catch (error) {
@@ -164,22 +164,22 @@ admin.get('/family/:id', (req, res, next) => {
   familyForm(res, { fam });
 });
 
-admin.post('/family/:id', (req, res, next) => {
+admin.post('/family/:id', async (req, res, next) => {
   const fam = store.family(req.params.id);
   if (!fam) return next();
   const input = familyInput(req.body);
   try {
-    store.saveFamily(input, fam.id);
-    back(res, `/admin/families?village=${fam.village}`, `કુટુંબ નં. ${fam.no} સેવ થયું.`);
+    const now = await store.saveFamily(input, fam.id);
+    back(res, `/admin/families?village=${now.village}`, `કુટુંબ નં. ${now.no} સેવ થયું.`);
   } catch (error) {
     familyForm(res, { fam: { ...input, id: fam.id }, error: error.message, status: 400 });
   }
 });
 
-admin.post('/family/:id/delete', (req, res, next) => {
+admin.post('/family/:id/delete', async (req, res, next) => {
   const fam = store.family(req.params.id);
   if (!fam) return next();
-  store.deleteFamily(fam.id);
+  await store.deleteFamily(fam.id);
   back(res, `/admin/families?village=${fam.village}`, `કુટુંબ નં. ${fam.no} કાઢી નાખ્યું.`);
 });
 
@@ -201,37 +201,37 @@ admin.get('/villages', (req, res) => {
   villagePage(res, { form: form || null });
 });
 
-admin.post('/villages', (req, res) => {
+admin.post('/villages', async (req, res) => {
   try {
-    store.saveVillage(req.body, req.body.id || undefined);
+    await store.saveVillage(req.body, req.body.id || undefined);
     back(res, '/admin/villages', `ગામ "${req.body.nameGu}" સેવ થયું.`);
   } catch (error) {
     villagePage(res, { error: error.message, status: 400, form: req.body });
   }
 });
 
-admin.post('/villages/:id/delete', (req, res) => {
+admin.post('/villages/:id/delete', async (req, res) => {
   try {
-    store.deleteVillage(req.params.id);
+    await store.deleteVillage(req.params.id);
     back(res, '/admin/villages', 'ગામ કાઢી નાખ્યું.');
   } catch (error) {
     villagePage(res, { error: error.message, status: 400 });
   }
 });
 
-admin.post('/sides', (req, res) => {
-  store.saveSides(req.body);
+admin.post('/sides', async (req, res) => {
+  await store.saveSides(req.body);
   back(res, '/admin/villages', 'વિભાગનાં નામ સેવ થયાં.');
 });
 
 // ---------- Enquiries from the website forms ----------
 admin.get('/enquiries', (_req, res) => res.render('admin/enquiries', { title: 'Enquiries | Admin', list: store.enquiries() }));
-admin.post('/enquiries/:id/toggle', (req, res) => {
-  store.toggleEnquiry(req.params.id);
+admin.post('/enquiries/:id/toggle', async (req, res) => {
+  await store.toggleEnquiry(req.params.id);
   res.redirect('/admin/enquiries');
 });
-admin.post('/enquiries/:id/delete', (req, res) => {
-  store.deleteEnquiry(req.params.id);
+admin.post('/enquiries/:id/delete', async (req, res) => {
+  await store.deleteEnquiry(req.params.id);
   back(res, '/admin/enquiries', 'સંદેશ કાઢી નાખ્યો.');
 });
 
@@ -240,9 +240,9 @@ const settingsPage = (res, { form = store.settings(), error = '', status = 200 }
   res.status(status).render('admin/settings', { title: 'Contact & settings | Admin', form, error });
 
 admin.get('/settings', (_req, res) => settingsPage(res));
-admin.post('/settings', (req, res) => {
+admin.post('/settings', async (req, res) => {
   try {
-    store.saveSettings(req.body);
+    await store.saveSettings(req.body);
     back(res, '/admin/settings', 'બધું સેવ થયું. વેબસાઇટ પર દેખાય છે.');
   } catch (error) {
     settingsPage(res, { form: req.body, error: error.message, status: 400 });
@@ -254,6 +254,19 @@ admin.get('/backup', (_req, res) => {
   const date = new Date().toISOString().slice(0, 10);
   res.set('Content-Disposition', `attachment; filename="panchal-samaj-families-${date}.json"`);
   res.type('application/json').send(store.exportJson());
+});
+
+// Puts a downloaded backup back, or moves the data from your computer to the live website.
+const restorePage = (res, { error = '', status = 200 } = {}) => res.status(status).render('admin/restore', { title: 'Restore backup | Admin', stats: store.stats(), error });
+
+admin.get('/restore', (_req, res) => restorePage(res));
+admin.post('/restore', async (req, res) => {
+  try {
+    const { families, members } = await store.restoreBackup(store.readBackup(req.body.backup));
+    back(res, '/admin', `બેકઅપ મુકાઈ ગયો: ${families} પરિવાર, ${members} સભ્યો.`);
+  } catch (error) {
+    restorePage(res, { error: error.message, status: 400 });
+  }
 });
 
 // ---------- Website sections: announcements, events, notices, committee, matrimonial, gallery ----------
@@ -269,10 +282,10 @@ admin.get('/:section', (req, res) => {
   sectionPage(res, section, { form: form || null });
 });
 
-admin.post('/:section', (req, res) => {
+admin.post('/:section', async (req, res) => {
   const { section } = req.params;
   try {
-    store.saveItem(section, req.body, req.body.id || undefined);
+    await store.saveItem(section, req.body, req.body.id || undefined);
     back(res, `/admin/${section}`, req.body.id ? 'સુધારો સેવ થયો. વેબસાઇટ પર દેખાય છે.' : 'ઉમેરાઈ ગયું. વેબસાઇટ પર દેખાય છે.');
   } catch (error) {
     const saved = store.items(section).find(item => item.id === req.body.id);
@@ -283,17 +296,17 @@ admin.post('/:section', (req, res) => {
   }
 });
 
-admin.post('/:section/:id/move', (req, res) => {
-  store.moveItem(req.params.section, req.params.id, req.body.dir === 'up' ? -1 : 1);
+admin.post('/:section/:id/move', async (req, res) => {
+  await store.moveItem(req.params.section, req.params.id, req.body.dir === 'up' ? -1 : 1);
   res.redirect(`/admin/${req.params.section}`);
 });
 
-admin.post('/:section/:id/toggle', (req, res) => {
-  store.toggleItem(req.params.section, req.params.id);
+admin.post('/:section/:id/toggle', async (req, res) => {
+  await store.toggleItem(req.params.section, req.params.id);
   res.redirect(`/admin/${req.params.section}`);
 });
 
-admin.post('/:section/:id/delete', (req, res) => {
-  store.deleteItem(req.params.section, req.params.id);
+admin.post('/:section/:id/delete', async (req, res) => {
+  await store.deleteItem(req.params.section, req.params.id);
   back(res, `/admin/${req.params.section}`, 'કાઢી નાખ્યું.');
 });
